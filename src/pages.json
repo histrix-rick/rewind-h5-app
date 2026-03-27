@@ -1,0 +1,72 @@
+{
+	"pages": [
+		{
+			"path": "pages/login/index",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#fbf9f1"
+			}
+		},
+		{
+			"path": "pages/register/index",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#fbf9f1"
+			}
+		},
+		{
+			"path": "pages/index/index",
+			"style": {
+				"navigationBarTitleText": "白日梦想家"
+			}
+		},
+		{
+			"path": "pages/dream/list",
+			"style": {
+				"navigationBarTitleText": "我的梦境"
+			}
+		},
+		{
+			"path": "pages/dream/edit",
+			"style": {
+				"navigationBarTitleText": "编辑梦境"
+			}
+		},
+		{
+			"path": "pages/dream/knowledge-challenge",
+			"style": {
+				"navigationBarTitleText": "知识验证"
+			}
+		},
+		{
+			"path": "pages/dream/detail",
+			"style": {
+				"navigationBarTitleText": "梦境详情"
+			}
+		},
+		{
+			"path": "pages/dream/square",
+			"style": {
+				"navigationBarTitleText": "梦境广场"
+			}
+		},
+		{
+			"path": "pages/wallet/index",
+			"style": {
+				"navigationBarTitleText": "我的钱包"
+			}
+		},
+		{
+			"path": "pages/mine/index",
+			"style": {
+				"navigationBarTitleText": "我的"
+			}
+		}
+	],
+	"globalStyle": {
+		"navigationBarTextStyle": "black",
+		"navigationBarTitleText": "白日梦想家",
+		"navigationBarBackgroundColor": "#fbf9f1",
+		"backgroundColor": "#fbf9f1"
+	}
+}
