@@ -11,6 +11,10 @@
           <view class="user-name">{{ userStore.userInfo?.nickname || userStore.userInfo?.username }}</view>
           <view class="user-id">ID: {{ userStore.userInfo?.userId?.substring(0, 8) }}...</view>
         </view>
+        <view class="notification-btn" @click="goToNotification">
+          <text class="notification-icon">🔔</text>
+          <text v-if="unreadCount > 0" class="notification-badge">{{ unreadCount > 99 ? '99+' : unreadCount }}</text>
+        </view>
       </view>
 
       <!-- 钱包入口 -->
@@ -50,6 +54,23 @@
 
       <!-- 菜单列表 -->
       <view class="menu-section">
+        <view class="menu-item" @click="goToNotification">
+          <view class="menu-left">
+            <text class="menu-icon">🔔</text>
+            <text class="menu-title">消息通知</text>
+          </view>
+          <view class="menu-right">
+            <text v-if="unreadCount > 0" class="unread-count">{{ unreadCount > 99 ? '99+' : unreadCount }}条未读</text>
+            <text class="arrow">›</text>
+          </view>
+        </view>
+        <view class="menu-item" @click="goToFollowing">
+          <view class="menu-left">
+            <text class="menu-icon">👥</text>
+            <text class="menu-title">我的关注</text>
+          </view>
+          <text class="arrow">›</text>
+        </view>
         <view class="menu-item" @click="goToMyDreams">
           <view class="menu-left">
             <text class="menu-icon">🌙</text>
@@ -90,10 +111,12 @@
 
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
+import { onShow } from '@dcloudio/uni-app';
 import CustomTabBar from '@/components/CustomTabBar.vue';
 import { useUserStore } from '@/stores/user';
 import { useWalletStore } from '@/stores/wallet';
 import { getMyDaydreams } from '@/api/daydream';
+import { getUnreadCount } from '@/api/notification';
 
 const userStore = useUserStore();
 const walletStore = useWalletStore();
@@ -102,6 +125,7 @@ const dreamCount = ref(0);
 const publicCount = ref(0);
 const totalViews = ref(0);
 const totalLikes = ref(0);
+const unreadCount = ref(0);
 
 const loadWallet = async () => {
   try {
@@ -125,12 +149,29 @@ const loadMyDreams = async () => {
   }
 };
 
+const loadUnreadCount = async () => {
+  try {
+    const res = await getUnreadCount();
+    unreadCount.value = res.data?.count || 0;
+  } catch (e) {
+    console.error(e);
+  }
+};
+
 const goToWallet = () => {
   uni.navigateTo({ url: '/pages/wallet/index' });
 };
 
+const goToNotification = () => {
+  uni.navigateTo({ url: '/pages/notification/index' });
+};
+
 const goToMyDreams = () => {
   uni.reLaunch({ url: '/pages/dream/list' });
+};
+
+const goToFollowing = () => {
+  uni.navigateTo({ url: '/pages/following/index' });
 };
 
 const goToEditProfile = () => {
@@ -161,6 +202,12 @@ const handleLogout = () => {
 onMounted(() => {
   loadWallet();
   loadMyDreams();
+  loadUnreadCount();
+});
+
+// 页面显示时刷新未读数量
+onShow(() => {
+  loadUnreadCount();
 });
 </script>
 
@@ -226,6 +273,37 @@ onMounted(() => {
     .user-id {
       font-size: 24rpx;
       color: #9b8a7c;
+    }
+  }
+
+  .notification-btn {
+    position: relative;
+    width: 80rpx;
+    height: 80rpx;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    .notification-icon {
+      font-size: 44rpx;
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: 8rpx;
+      right: 0;
+      min-width: 32rpx;
+      height: 32rpx;
+      padding: 0 8rpx;
+      background: #ff3b30;
+      color: #fff;
+      font-size: 20rpx;
+      font-weight: 600;
+      border-radius: 16rpx;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      line-height: 1;
     }
   }
 }
@@ -340,6 +418,18 @@ onMounted(() => {
       .menu-title {
         font-size: 28rpx;
         color: #1b1c17;
+      }
+    }
+
+    .menu-right {
+      display: flex;
+      align-items: center;
+      gap: 12rpx;
+
+      .unread-count {
+        font-size: 22rpx;
+        color: #ff3b30;
+        font-weight: 500;
       }
     }
 

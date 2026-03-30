@@ -6,7 +6,7 @@
         <text class="back-icon">‹</text>
       </view>
       <view class="nav-title">梦境详情</view>
-      <view class="nav-action" @click="showActionSheet = true">
+      <view v-if="isOwner" class="nav-action" @click="showActionSheet = true">
         <text class="action-icon">⋯</text>
       </view>
     </view>
@@ -42,9 +42,9 @@
               <text class="stat-value">{{ daydream.viewCount || 0 }}</text>
               <text class="stat-label">浏览</text>
             </view>
-            <view class="stat-item">
-              <text class="stat-icon">❤️</text>
-              <text class="stat-value">{{ daydream.likeCount || 0 }}</text>
+            <view class="stat-item stat-like" @click="toggleDreamLike">
+              <text class="stat-icon" :class="{ 'liked': dreamLikeStatus.liked }">{{ dreamLikeStatus.liked ? '❤️' : '🤍' }}</text>
+              <text class="stat-value">{{ dreamLikeStatus.likeCount }}</text>
               <text class="stat-label">点赞</text>
             </view>
             <view class="stat-item">
@@ -52,7 +52,7 @@
               <text class="stat-value">{{ daydream.shareCount || 0 }}</text>
               <text class="stat-label">分享</text>
             </view>
-            <view class="stat-item">
+            <view class="stat-item" @click="activeTab = 'comments'">
               <text class="stat-icon">💬</text>
               <text class="stat-value">{{ daydream.commentCount || 0 }}</text>
               <text class="stat-label">评论</text>
@@ -60,8 +60,25 @@
             <view class="stat-item">
               <text class="stat-icon">🪙</text>
               <text class="stat-value">{{ daydream.rewardAmount || 0 }}</text>
-              <text class="stat-label">奖励</text>
+              <text class="stat-label">打赏</text>
             </view>
+          </view>
+
+          <!-- 关注和打赏按钮（非所有者显示） -->
+          <view v-if="!isOwner" class="action-buttons-section">
+            <button
+              class="action-btn follow-btn"
+              :class="{ 'following': followStatus.isFollowing }"
+              @click="handleFollow"
+              :disabled="following"
+            >
+              <text class="btn-icon">{{ followStatus.isFollowing ? '✓' : '+' }}</text>
+              <text>{{ followStatus.isFollowing ? '已关注' : '关注' }}</text>
+            </button>
+            <button class="action-btn reward-btn" @click="showRewardModal = true" :disabled="rewarding">
+              <text class="btn-icon">💰</text>
+              <text>打赏</text>
+            </button>
           </view>
 
           <!-- 状态信息 -->
@@ -103,7 +120,7 @@
         <view class="timeline-section">
           <view class="section-header">
             <text class="section-title">时间轴</text>
-            <view class="header-actions">
+            <view v-if="isOwner" class="header-actions">
               <button
                 v-if="timeline.length > 0"
                 class="undo-btn"
@@ -160,9 +177,14 @@
                   </view>
                   <view class="node-actions">
                     <text class="node-sequence">#{{ node.sequenceNum }}</text>
-                    <button v-if="node.judgmentStatus !== 'PROCESSING' && node.judgmentStatus !== 'PENDING'" class="rejudge-btn" @click="handleRejudge(node.id)">
-                      重新判定
-                    </button>
+                    <view class="node-action-buttons">
+                      <button v-if="isOwner && node.judgmentStatus !== 'PROCESSING' && node.judgmentStatus !== 'PENDING'" class="rejudge-btn" @click="handleRejudge(node.id)">
+                        重新判定
+                      </button>
+                      <button v-if="isOwner && node.isApproved && index < timeline.length - 1" class="branch-btn" @click="handleRollback(node)">
+                        回到这一天
+                      </button>
+                    </view>
                   </view>
                 </view>
 
@@ -205,6 +227,18 @@
                     <text class="snapshot-item">💪{{ node.attributeSnapshot.physicalPower }}</text>
                     <text class="snapshot-item">✨{{ node.attributeSnapshot.charisma }}</text>
                     <text class="snapshot-item">🍀{{ node.attributeSnapshot.luck }}</text>
+                  </view>
+                </view>
+
+                <!-- 节点点赞 -->
+                <view class="node-actions-bottom">
+                  <view
+                    class="node-like-btn"
+                    @click="toggleNodeLike(node.id)"
+                    :class="{ 'liked': nodeLikeStatuses[node.id]?.liked }"
+                  >
+                    <text class="like-icon">{{ nodeLikeStatuses[node.id]?.liked ? '❤️' : '🤍' }}</text>
+                    <text class="like-count">{{ nodeLikeStatuses[node.id]?.likeCount ?? node.likeCount ?? 0 }}</text>
                   </view>
                 </view>
               </view>
@@ -377,6 +411,14 @@
         </view>
       </view>
 
+      <!-- 评论 -->
+      <view class="tab-content" v-if="activeTab === 'comments'">
+        <DreamComments
+          :dream-id="daydreamId"
+          :is-owner="isOwner"
+        />
+      </view>
+
       <view class="bottom-space"></view>
     </scroll-view>
 
@@ -542,37 +584,109 @@
       @confirm="handleAssetInfoConfirm"
       @cancel="handleAssetInfoCancel"
     />
+
+    <!-- 回滚确认弹窗 -->
+    <view class="modal-mask" v-if="showRollbackModal" @click="showRollbackModal = false">
+      <view class="modal-content" @click.stop>
+        <view class="modal-header">
+          <text class="modal-title">确认回滚</text>
+          <text class="modal-close" @click="showRollbackModal = false">×</text>
+        </view>
+        <view class="modal-body">
+          <view class="rollback-warning">
+            <text class="warning-icon">⚠️</text>
+            <text class="warning-title">此操作不可撤销</text>
+          </view>
+          <view class="rollback-info">
+            <text class="rollback-info-label">将回滚到：</text>
+            <text class="rollback-info-date">{{ rollbackForm.nodeDate }}</text>
+            <text class="rollback-info-decision">{{ rollbackForm.userDecision }}</text>
+          </view>
+          <view class="rollback-tip">
+            <text class="tip-icon">💡</text>
+            <text class="tip-text">该时间点之后的所有决策将被永久删除，梦境将回退到这一天的状态</text>
+          </view>
+        </view>
+        <view class="modal-footer">
+          <button class="modal-btn cancel" @click="showRollbackModal = false">取消</button>
+          <button class="modal-btn confirm danger" :disabled="rollbackSubmitting" @click="submitRollback">
+            {{ rollbackSubmitting ? '回滚中...' : '确认回滚' }}
+          </button>
+        </view>
+      </view>
+    </view>
+
+    <!-- 打赏弹窗 -->
+    <RewardModal
+      v-if="showRewardModal"
+      :visible="showRewardModal"
+      :dream-id="daydreamId"
+      :dream-title="daydream?.title || ''"
+      @close="showRewardModal = false"
+      @confirm="handleRewardConfirm"
+    />
   </view>
 </template>
 
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue';
+import { useUserStore } from '@/stores/user';
 import {
   getDaydreamDetailById,
   getTimeline,
   addTimelineNode,
-  deleteDaydream,
+  archiveDaydream,
   finishDaydream,
   publishDaydream,
   unpublishDaydream,
   undoLastDecision,
   rejudgeNode,
-  getNodeJudgmentStatus
+  getNodeJudgmentStatus,
+  rollbackToNode,
+  getBranches
 } from '@/api/daydream';
 import { addAsset, completeAssetInfo } from '@/api/asset';
+import {
+  getDreamLikeStatus,
+  likeDream,
+  unlikeDream,
+  getNodeLikeStatus,
+  likeNode,
+  unlikeNode
+} from '@/api/interaction';
+import {
+  getFollowStatus,
+  followUser,
+  unfollowUser,
+  rewardDream
+} from '@/api/social';
 import { decisionTemplates, type DecisionTemplate } from '@/data/decisionTemplates';
+import { DaydreamStatus } from '@/types';
 import type {
   DaydreamDetailResponse,
   TimelineNodeResponse,
   TimelineNodeRequest,
-  DaydreamStatus,
   SuggestedAsset,
   FinancialImpact,
-  DreamAssetRequest
+  DreamAssetRequest,
+  LikeStatusResponse,
+  FollowStatusResponse
 } from '@/types';
 import ReasoningTraceDisplay from '@/components/ReasoningTraceDisplay.vue';
 import AttributeUpdateDialog from '@/components/AttributeUpdateDialog.vue';
 import AssetInfoForm from '@/components/AssetInfoForm.vue';
+import DreamComments from '@/components/DreamComments.vue';
+import RewardModal from '@/components/RewardModal.vue';
+
+const userStore = useUserStore();
+
+// 判断是否是梦境所有者
+const isOwner = computed(() => {
+  if (!daydream.value || !userStore.userInfo?.userId) {
+    return false;
+  }
+  return daydream.value.userId === userStore.userInfo.userId;
+});
 
 const daydreamId = ref<string>('');
 const daydreamDetail = ref<DaydreamDetailResponse | null>(null);
@@ -583,6 +697,19 @@ const showDecisionModal = ref(false);
 const showActionSheet = ref(false);
 const submitting = ref(false);
 const undoing = ref(false);
+
+// 回滚相关
+const showRollbackModal = ref(false);
+const rollbackSubmitting = ref(false);
+const rollbackForm = ref<{
+  nodeId: string;
+  nodeDate: string;
+  userDecision: string;
+}>({
+  nodeId: '',
+  nodeDate: '',
+  userDecision: ''
+});
 
 // 轮询相关
 const pollingNodeId = ref<string>('');
@@ -630,12 +757,31 @@ const pendingNodeDate = ref<string>('');
 const floatTexts = ref<Array<{ id: number; text: string; type: 'positive' | 'negative' }>>([]);
 let floatTextId = 0;
 
+// 梦境点赞状态
+const dreamLikeStatus = ref<LikeStatusResponse>({ liked: false, likeCount: 0 });
+const likingDream = ref(false);
+
+// 节点点赞状态
+const nodeLikeStatuses = ref<Record<string, LikeStatusResponse>>({});
+const likingNodes = ref<Record<string, boolean>>({});
+
+// 关注和打赏状态
+const followStatus = ref<FollowStatusResponse>({
+  isFollowing: false,
+  followerCount: 0,
+  followingCount: 0
+});
+const following = ref(false);
+const rewarding = ref(false);
+const showRewardModal = ref(false);
+
 // 标签页
-const activeTab = ref<'timeline' | 'context' | 'relationships'>('timeline');
+const activeTab = ref<'timeline' | 'context' | 'relationships' | 'comments'>('timeline');
 const tabs = [
   { key: 'timeline' as const, label: '时间轴', icon: '📅' },
   { key: 'context' as const, label: '梦境设定', icon: '⚙️' },
-  { key: 'relationships' as const, label: '社会关系', icon: '👥' }
+  { key: 'relationships' as const, label: '社会关系', icon: '👥' },
+  { key: 'comments' as const, label: '评论', icon: '💬' }
 ];
 
 // 决策模板
@@ -706,6 +852,79 @@ const formatLocation = (province?: string, city?: string, district?: string, add
   return parts.join(' ');
 };
 
+// 加载梦境点赞状态
+const loadDreamLikeStatus = async () => {
+  try {
+    const res = await getDreamLikeStatus(daydreamId.value);
+    if (res.data) {
+      dreamLikeStatus.value = res.data;
+    }
+  } catch (e) {
+    console.error('加载梦境点赞状态失败', e);
+  }
+};
+
+// 切换梦境点赞
+const toggleDreamLike = async () => {
+  if (likingDream.value) return;
+  likingDream.value = true;
+  try {
+    if (dreamLikeStatus.value.liked) {
+      await unlikeDream(daydreamId.value);
+      dreamLikeStatus.value.liked = false;
+      dreamLikeStatus.value.likeCount = Math.max(0, dreamLikeStatus.value.likeCount - 1);
+    } else {
+      await likeDream(daydreamId.value);
+      dreamLikeStatus.value.liked = true;
+      dreamLikeStatus.value.likeCount++;
+    }
+  } catch (e) {
+    console.error('点赞操作失败', e);
+    uni.showToast({ title: '操作失败', icon: 'none' });
+  } finally {
+    likingDream.value = false;
+  }
+};
+
+// 加载节点点赞状态
+const loadNodeLikeStatus = async (nodeId: string) => {
+  try {
+    const res = await getNodeLikeStatus(nodeId);
+    if (res.data) {
+      nodeLikeStatuses.value[nodeId] = res.data;
+    }
+  } catch (e) {
+    console.error('加载节点点赞状态失败', e);
+  }
+};
+
+// 切换节点点赞
+const toggleNodeLike = async (nodeId: string) => {
+  if (likingNodes.value[nodeId]) return;
+  likingNodes.value[nodeId] = true;
+  try {
+    const currentStatus = nodeLikeStatuses.value[nodeId] || { liked: false, likeCount: 0 };
+    if (currentStatus.liked) {
+      await unlikeNode(nodeId);
+      nodeLikeStatuses.value[nodeId] = {
+        liked: false,
+        likeCount: Math.max(0, currentStatus.likeCount - 1)
+      };
+    } else {
+      await likeNode(nodeId);
+      nodeLikeStatuses.value[nodeId] = {
+        liked: true,
+        likeCount: currentStatus.likeCount + 1
+      };
+    }
+  } catch (e) {
+    console.error('节点点赞操作失败', e);
+    uni.showToast({ title: '操作失败', icon: 'none' });
+  } finally {
+    likingNodes.value[nodeId] = false;
+  }
+};
+
 const decisionForm = ref<TimelineNodeRequest & { nodeDate?: string }>({
   userDecision: '',
   decisionSummary: '',
@@ -719,8 +938,76 @@ const goBack = () => {
 const loadDaydream = async () => {
   try {
     daydreamDetail.value = await getDaydreamDetailById(daydreamId.value);
+    if (daydreamDetail.value?.currentBranchId) {
+      currentBranchId.value = daydreamDetail.value.currentBranchId;
+    }
+    // 加载关注状态（非所有者时）
+    if (daydreamDetail.value && !isOwner.value) {
+      loadFollowStatus();
+    }
   } catch (e) {
     console.error(e);
+  }
+};
+
+// 加载关注状态
+const loadFollowStatus = async () => {
+  if (!daydream.value?.userId) return;
+  try {
+    const res = await getFollowStatus(daydream.value.userId);
+    if (res.data) {
+      followStatus.value = res.data;
+    }
+  } catch (e) {
+    console.error('加载关注状态失败', e);
+  }
+};
+
+// 关注/取消关注
+const handleFollow = async () => {
+  const targetUserId = daydream.value?.userId;
+  if (!targetUserId || following.value) {
+    console.log('无法关注：targetUserId=', targetUserId, 'following=', following.value);
+    return;
+  }
+  following.value = true;
+  try {
+    console.log('关注操作：isFollowing=', followStatus.value.isFollowing, 'targetUserId=', targetUserId);
+    if (followStatus.value.isFollowing) {
+      const result = await unfollowUser(targetUserId);
+      console.log('取消关注成功，返回结果：', result);
+      // 重新加载关注状态以获取最新数据
+      await loadFollowStatus();
+      uni.showToast({ title: '已取消关注', icon: 'success' });
+    } else {
+      const result = await followUser({ followingId: targetUserId });
+      console.log('关注成功，返回结果：', result);
+      // 重新加载关注状态以获取最新数据
+      await loadFollowStatus();
+      uni.showToast({ title: '关注成功', icon: 'success' });
+    }
+  } catch (e) {
+    console.error('关注操作失败', e);
+    uni.showToast({ title: e instanceof Error ? e.message : '操作失败', icon: 'none' });
+  } finally {
+    following.value = false;
+  }
+};
+
+// 处理打赏
+const handleRewardConfirm = async (amount: number, message?: string) => {
+  rewarding.value = true;
+  try {
+    await rewardDream(daydreamId.value, { amount, message });
+    showRewardModal.value = false;
+    uni.showToast({ title: '打赏成功', icon: 'success' });
+    // 重新加载梦境信息以更新打赏金额
+    loadDaydream();
+  } catch (e) {
+    console.error('打赏失败', e);
+    uni.showToast({ title: '打赏失败', icon: 'none' });
+  } finally {
+    rewarding.value = false;
   }
 };
 
@@ -734,8 +1021,40 @@ const loadTimeline = async () => {
         if (dateCompare !== 0) return dateCompare;
         return (b.sequenceNum || 0) - (a.sequenceNum || 0);
       });
+    // 加载每个节点的点赞状态
+    for (const node of timeline.value) {
+      if (node.id) {
+        loadNodeLikeStatus(node.id);
+      }
+    }
   } catch (e) {
     console.error(e);
+  }
+};
+
+const handleRollback = (node: TimelineNodeResponse) => {
+  rollbackForm.value = {
+    nodeId: node.id,
+    nodeDate: node.nodeDate,
+    userDecision: node.userDecision || ''
+  };
+  showRollbackModal.value = true;
+};
+
+const submitRollback = async () => {
+  if (!rollbackForm.value.nodeId) return;
+  rollbackSubmitting.value = true;
+  try {
+    await rollbackToNode(daydreamId.value, rollbackForm.value.nodeId);
+    uni.showToast({ title: '回滚成功', icon: 'success' });
+    showRollbackModal.value = false;
+    await loadTimeline();
+    await loadDaydream();
+  } catch (e) {
+    console.error('回滚失败', e);
+    uni.showToast({ title: '回滚失败', icon: 'none' });
+  } finally {
+    rollbackSubmitting.value = false;
   }
 };
 
@@ -1231,13 +1550,14 @@ const handleTogglePrivacy = async () => {
 const handleDelete = async () => {
   showActionSheet.value = false;
   uni.showModal({
-    title: '确认删除',
-    content: '确定要删除这个白日梦吗？',
+    title: '确认归档',
+    content: '确定要将这个白日梦移至档案库吗？',
+    confirmText: '归档',
     success: async (res) => {
       if (res.confirm) {
         try {
-          await deleteDaydream(daydreamId.value);
-          uni.showToast({ title: '已删除', icon: 'success' });
+          await archiveDaydream(daydreamId.value);
+          uni.showToast({ title: '已归档', icon: 'success' });
           uni.navigateBack();
         } catch (e) {
           uni.showToast({ title: '操作失败', icon: 'none' });
@@ -1253,8 +1573,14 @@ onMounted(() => {
   const options = currentPage.options as any;
   if (options.id) {
     daydreamId.value = options.id;
+    // 如果有activeTab参数，设置初始tab
+    if (options.activeTab === 'comments' || options.activeTab === 'timeline' ||
+        options.activeTab === 'context' || options.activeTab === 'relationships') {
+      activeTab.value = options.activeTab;
+    }
     loadDaydream();
     loadTimeline();
+    loadDreamLikeStatus();
   }
 });
 
@@ -1443,8 +1769,17 @@ onUnmounted(() => {
       align-items: center;
       gap: 4rpx;
 
+      &.stat-like {
+        cursor: pointer;
+      }
+
       .stat-icon {
         font-size: 32rpx;
+        transition: transform 0.2s;
+
+        &.liked {
+          transform: scale(1.2);
+        }
       }
 
       .stat-value {
@@ -1457,6 +1792,55 @@ onUnmounted(() => {
         font-size: 22rpx;
         color: #9b8a7c;
       }
+    }
+  }
+
+  /* 关注和打赏按钮区域 */
+  .action-buttons-section {
+    display: flex;
+    gap: 16rpx;
+    margin-top: 24rpx;
+
+    .action-btn {
+      flex: 1;
+      padding: 24rpx 0;
+      border-radius: 32rpx;
+      font-size: 28rpx;
+      font-weight: 600;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8rpx;
+      transition: all 0.2s;
+
+      &::after {
+        border: none;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+      }
+
+      .btn-icon {
+        font-size: 24rpx;
+      }
+    }
+
+    .follow-btn {
+      background: #f0eee6;
+      color: #564338;
+
+      &.following {
+        background: linear-gradient(135deg, rgba(145, 247, 142, 0.2) 0%, rgba(255, 140, 66, 0.1) 100%);
+        color: #2d8a2a;
+        border: 2rpx solid #91f78e;
+      }
+    }
+
+    .reward-btn {
+      background: linear-gradient(135deg, #ff8c42 0%, #91f78e 100%);
+      color: #fff;
     }
   }
 
@@ -1929,6 +2313,38 @@ onUnmounted(() => {
           padding: 8rpx 16rpx;
           background: #fbf9f1;
           border-radius: 16rpx;
+        }
+      }
+    }
+
+    .node-actions-bottom {
+      margin-top: 16rpx;
+      padding-top: 16rpx;
+      border-top: 1rpx solid #f0eee6;
+      display: flex;
+      justify-content: flex-end;
+
+      .node-like-btn {
+        display: flex;
+        align-items: center;
+        gap: 8rpx;
+        padding: 8rpx 16rpx;
+        background: #fbf9f1;
+        border-radius: 20rpx;
+        transition: all 0.2s;
+
+        &.liked {
+          background: rgba(255, 140, 66, 0.1);
+        }
+
+        .like-icon {
+          font-size: 24rpx;
+        }
+
+        .like-count {
+          font-size: 22rpx;
+          color: #564338;
+          font-weight: 500;
         }
       }
     }
@@ -2427,7 +2843,8 @@ onUnmounted(() => {
   z-index: 999;
 }
 
-.decision-modal {
+.decision-modal,
+.modal-container {
   width: 600rpx;
   max-height: 80vh;
   background: #fff;
@@ -2435,6 +2852,7 @@ onUnmounted(() => {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  box-shadow: 0 8rpx 32rpx rgba(0, 0, 0, 0.2);
 }
 
 .modal-header {
@@ -2444,6 +2862,7 @@ onUnmounted(() => {
   padding: 32rpx;
   border-bottom: 1rpx solid #f0eee6;
   flex-shrink: 0;
+  background: linear-gradient(135deg, #fbf9f1 0%, #fff 100%);
 
   .modal-title {
     font-size: 32rpx;
@@ -2456,6 +2875,14 @@ onUnmounted(() => {
     color: #9b8a7c;
     line-height: 1;
   }
+}
+
+.modal-body {
+  padding: 32rpx;
+  flex: 1;
+  overflow-y: auto;
+  position: relative;
+  z-index: 1;
 }
 
 .modal-content-scroll {
@@ -2689,6 +3116,302 @@ onUnmounted(() => {
   }
   to {
     transform: translateY(0);
+  }
+}
+
+/* 分支选择器样式 */
+.branch-selector {
+  margin-bottom: 24rpx;
+
+  .branch-scroll {
+    white-space: nowrap;
+
+    .branch-item {
+      display: inline-block;
+      padding: 16rpx 32rpx;
+      background: #f0eee6;
+      border-radius: 40rpx;
+      font-size: 26rpx;
+      color: #564338;
+      margin-right: 16rpx;
+      display: inline-flex;
+      align-items: center;
+      gap: 8rpx;
+
+      &.active {
+        background: #9b4500;
+        color: #fff;
+
+        .branch-tag {
+          background: rgba(255, 255, 255, 0.2);
+          color: #fff;
+        }
+      }
+
+      .branch-tag {
+        padding: 2rpx 10rpx;
+        background: rgba(155, 69, 0, 0.1);
+        color: #9b4500;
+        font-size: 20rpx;
+        border-radius: 12rpx;
+      }
+    }
+  }
+}
+
+/* 节点操作按钮样式 */
+.node-action-buttons {
+  display: flex;
+  gap: 8rpx;
+
+  .rejudge-btn,
+  .branch-btn {
+    padding: 8rpx 16rpx;
+    background: rgba(155, 69, 0, 0.1);
+    color: #9b4500;
+    border: none;
+    border-radius: 16rpx;
+    font-size: 22rpx;
+    font-weight: 500;
+
+    &::after {
+      border: none;
+    }
+  }
+
+  .branch-btn {
+    background: rgba(255, 140, 66, 0.15);
+    color: #d46a1a;
+  }
+}
+
+/* 创建分支弹窗样式 */
+.rollback-warning {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  padding: 32rpx 24rpx;
+  margin-bottom: 24rpx;
+
+  .warning-icon {
+    font-size: 64rpx;
+  }
+
+  .warning-title {
+    font-size: 32rpx;
+    font-weight: 800;
+    color: #ff3b30;
+  }
+}
+
+.rollback-info {
+  padding: 24rpx;
+  background: linear-gradient(135deg, rgba(255, 59, 48, 0.08) 0%, rgba(255, 140, 66, 0.08) 100%);
+  border: 2rpx solid rgba(255, 59, 48, 0.2);
+  border-radius: 20rpx;
+  margin-bottom: 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 12rpx;
+
+  .rollback-info-label {
+    font-size: 26rpx;
+    color: #ff3b30;
+    font-weight: 600;
+  }
+
+  .rollback-info-date {
+    font-size: 32rpx;
+    font-weight: 800;
+    color: #1b1c17;
+  }
+
+  .rollback-info-decision {
+    font-size: 28rpx;
+    color: #564338;
+    line-height: 1.6;
+    font-weight: 500;
+    background: rgba(255, 255, 255, 0.8);
+    padding: 16rpx;
+    border-radius: 12rpx;
+  }
+}
+
+.rollback-tip {
+  display: flex;
+  align-items: flex-start;
+  gap: 16rpx;
+  padding: 20rpx 24rpx;
+  background: linear-gradient(135deg, rgba(255, 59, 48, 0.1) 0%, rgba(255, 140, 66, 0.08) 100%);
+  border: 2rpx solid rgba(255, 59, 48, 0.2);
+  border-radius: 20rpx;
+  margin-top: 24rpx;
+
+  .tip-icon {
+    font-size: 36rpx;
+    flex-shrink: 0;
+  }
+
+  .tip-text {
+    flex: 1;
+    font-size: 26rpx;
+    color: #ff3b30;
+    line-height: 1.6;
+    font-weight: 500;
+  }
+}
+
+.modal-btn.confirm.danger {
+  background: linear-gradient(135deg, #ff3b30 0%, #ff8c42 100%);
+  color: #fff;
+}
+
+/* 输入框样式增强 */
+.input-group {
+  margin-bottom: 24rpx;
+
+  .input-label {
+    display: block;
+    font-size: 28rpx;
+    color: #1b1c17;
+    font-weight: 700;
+    margin-bottom: 16rpx;
+  }
+
+  .text-input-wrapper {
+    width: 100%;
+    background: #fff;
+    border-radius: 20rpx;
+    box-sizing: border-box;
+    overflow: hidden;
+    border: 2rpx solid #d4cfc2;
+  }
+
+  .text-input {
+    width: 100%;
+    padding: 24rpx;
+    font-size: 28rpx;
+    color: #1b1c17;
+    line-height: 1.5;
+    min-height: 80rpx;
+    box-sizing: border-box;
+  }
+
+  .text-placeholder {
+    color: #9b8a7c;
+  }
+}
+
+/* 编辑页面弹窗样式 */
+.modal-mask {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(0, 0, 0, 0.5);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 999;
+  padding: 32rpx;
+}
+
+.modal-content {
+  width: 100%;
+  max-width: 600rpx;
+  background: #fff;
+  border-radius: 24rpx;
+  overflow: hidden;
+}
+
+.modal-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 32rpx;
+  border-bottom: 1rpx solid #f0eee6;
+
+  .modal-title {
+    font-size: 32rpx;
+    font-weight: 600;
+    color: #1b1c17;
+  }
+
+  .modal-close {
+    font-size: 48rpx;
+    color: #9b8a7c;
+    line-height: 1;
+  }
+}
+
+.modal-body {
+  padding: 32rpx;
+  max-height: 70vh;
+  overflow-y: auto;
+}
+
+.modal-footer {
+  display: flex;
+  gap: 16rpx;
+  padding: 24rpx 32rpx;
+  border-top: 1rpx solid #f0eee6;
+
+  .modal-btn {
+    flex: 1;
+    padding: 24rpx;
+    border-radius: 16rpx;
+    font-size: 28rpx;
+    border: none;
+
+    &.cancel {
+      background: #f5f5f5;
+      color: #666;
+    }
+
+    &.confirm {
+      background: linear-gradient(135deg, #ff8c42 0%, #91f78e 100%);
+      color: #fff;
+    }
+
+    &::after {
+      border: none;
+    }
+  }
+}
+
+.form-item {
+  margin-bottom: 32rpx;
+
+  .form-label {
+    display: block;
+    font-size: 28rpx;
+    color: #1b1c17;
+    margin-bottom: 12rpx;
+    font-weight: 500;
+  }
+
+  .form-input-wrapper {
+    width: 100%;
+    background: #fbf9f1;
+    border-radius: 16rpx;
+    box-sizing: border-box;
+    overflow: hidden;
+  }
+
+  .form-input {
+    width: 100%;
+    padding: 24rpx;
+    font-size: 28rpx;
+    color: #1b1c17;
+    line-height: 1.5;
+    min-height: 80rpx;
+    box-sizing: border-box;
+  }
+
+  .form-placeholder {
+    color: #9b8a7c;
   }
 }
 </style>

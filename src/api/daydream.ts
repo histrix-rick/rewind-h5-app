@@ -68,9 +68,24 @@ export const finishDaydream = (id: string) => {
   return post<DaydreamResponse>(`/api/daydreams/${id}/finish`);
 };
 
-// 删除白日梦
-export const deleteDaydream = (id: string) => {
+// 归档白日梦
+export const archiveDaydream = (id: string) => {
   return del<void>(`/api/daydreams/${id}`);
+};
+
+// 恢复已归档的白日梦
+export const restoreDaydream = (id: string) => {
+  return post<DaydreamResponse>(`/api/daydreams/${id}/restore`);
+};
+
+// 永久删除已归档的白日梦
+export const permanentDeleteDaydream = (id: string) => {
+  return del<void>(`/api/daydreams/${id}/permanent`);
+};
+
+// 获取我的归档梦境列表
+export const getMyArchivedDaydreams = (params?: { page?: number; size?: number }) => {
+  return get<PageResponse<DaydreamResponse>>('/api/daydreams/my/archived', params);
 };
 
 // 公开分享白日梦
@@ -142,6 +157,11 @@ export const createBranch = (dreamId: string, nodeId: string, data: CreateBranch
   return post<{ branchId: string }>(`/api/daydreams/${dreamId}/timeline/${nodeId}/branch`, data);
 };
 
+// 回滚到指定节点
+export const rollbackToNode = (dreamId: string, nodeId: string) => {
+  return post<void>(`/api/daydreams/${dreamId}/timeline/${nodeId}/rollback`);
+};
+
 // 撤销上一个决策
 export const undoLastDecision = (dreamId: string, branchId?: string) => {
   return del<void>(`/api/daydreams/${dreamId}/timeline/undo`, branchId ? { branchId } : undefined);
@@ -155,6 +175,27 @@ export const rejudgeNode = (dreamId: string, nodeId: string) => {
 // 查询节点判定状态
 export const getNodeJudgmentStatus = (dreamId: string, nodeId: string) => {
   return get<{ status: string; node: TimelineNodeResponse }>(`/api/daydreams/${dreamId}/timeline/node/${nodeId}/status`);
+};
+
+// ==========================================
+// 分支 API
+// ==========================================
+
+export interface DreamBranch {
+  id: string;
+  dreamId: string;
+  parentNodeId?: string;
+  branchName?: string;
+  createdAt: string;
+}
+
+export interface CreateBranchRequest {
+  branchName: string;
+}
+
+// 获取白日梦分支列表
+export const getBranches = (id: string) => {
+  return get<DreamBranch[]>(`/api/daydreams/${id}/branches`);
 };
 
 // ==========================================

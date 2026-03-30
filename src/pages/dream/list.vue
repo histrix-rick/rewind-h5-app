@@ -42,6 +42,11 @@
           已完成
         </view>
       </scroll-view>
+      <view class="archive-link" @click="goToArchive">
+        <text class="archive-icon">📦</text>
+        <text class="archive-text">梦想档案库</text>
+        <text class="archive-arrow">›</text>
+      </view>
     </view>
 
     <!-- 白日梦列表 -->
@@ -152,7 +157,7 @@ import CustomTabBar from '@/components/CustomTabBar.vue';
 import {
   getMyDaydreams,
   getMyActiveDaydreams,
-  deleteDaydream,
+  archiveDaydream,
   finishDaydream,
   publishDaydream,
   unpublishDaydream
@@ -392,13 +397,14 @@ const handleTogglePrivacy = async (daydream: DaydreamResponse) => {
 
 const handleDelete = async (daydream: DaydreamResponse) => {
   uni.showModal({
-    title: '确认删除',
-    content: '确定要删除这个白日梦吗？',
+    title: '确认归档',
+    content: '确定要将这个白日梦移至档案库吗？',
+    confirmText: '归档',
     success: async (res) => {
       if (res.confirm) {
         try {
-          await deleteDaydream(daydream.id);
-          uni.showToast({ title: '已删除', icon: 'success' });
+          await archiveDaydream(daydream.id);
+          uni.showToast({ title: '已归档', icon: 'success' });
           // 关闭菜单
           cardOffsets.value[daydream.id] = 0;
           openCardId.value = null;
@@ -410,6 +416,10 @@ const handleDelete = async (daydream: DaydreamResponse) => {
       }
     }
   });
+};
+
+const goToArchive = () => {
+  uni.navigateTo({ url: '/pages/archive/index' });
 };
 
 onMounted(() => {
@@ -484,6 +494,9 @@ onMounted(() => {
 
 .filter-section {
   padding: 0 32rpx 24rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
 
   .filter-scroll {
     white-space: nowrap;
@@ -501,6 +514,32 @@ onMounted(() => {
         background: #9b4500;
         color: #fff;
       }
+    }
+  }
+
+  .archive-link {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 24rpx 32rpx;
+    background: linear-gradient(135deg, rgba(155, 69, 0, 0.08) 0%, rgba(86, 67, 56, 0.08) 100%);
+    border-radius: 24rpx;
+
+    .archive-icon {
+      font-size: 36rpx;
+    }
+
+    .archive-text {
+      flex: 1;
+      margin-left: 16rpx;
+      font-size: 28rpx;
+      color: #564338;
+      font-weight: 600;
+    }
+
+    .archive-arrow {
+      font-size: 40rpx;
+      color: #9b8a7c;
     }
   }
 }

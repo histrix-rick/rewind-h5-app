@@ -142,6 +142,7 @@ export interface DaydreamResponse {
   rewardAmount: number;
   createdAt: string;
   updatedAt: string;
+  deletedAt?: string;
   userAttribute?: UserAttribute;
 }
 
@@ -274,6 +275,7 @@ export interface TimelineNodeResponse {
   attributeSnapshot?: Record<string, any>;
   nodeType: NodeType;
   isPublic: boolean;
+  likeCount?: number;
   createdAt: string;
 }
 
@@ -637,5 +639,92 @@ export interface TimelineNodeExtension {
   aiReasoningTrace?: string;
   createdAt: string;
   updatedAt: string;
+}
+
+// ==========================================
+// 点赞和评论相关类型
+// ==========================================
+
+export interface LikeStatusResponse {
+  liked: boolean;
+  likeCount: number;
+}
+
+export interface DreamCommentRequest {
+  content: string;
+  parentCommentId?: string;
+}
+
+export interface DreamCommentResponse {
+  id: string;
+  dreamId: string;
+  userId: string;
+  parentCommentId?: string;
+  content: string;
+  likeCount: number;
+  createdAt: string;
+  updatedAt: string;
+  username?: string;
+  nickname?: string;
+  avatarUrl?: string;
+  replies?: DreamCommentResponse[];
+}
+
+// ==========================================
+// 通知消息相关类型
+// ==========================================
+
+export interface NotificationResponse {
+  id: string;
+  userId: string;
+  type: string;
+  typeDesc: string;
+  title: string;
+  content?: string;
+  relatedId?: string;
+  relatedType?: string;
+  isRead: boolean;
+  createdAt: string;
+}
+
+export interface UnreadCountResponse {
+  count: number;
+}
+
+// ==========================================
+// 关注和打赏相关类型
+// ==========================================
+
+export interface FollowRequest {
+  followingId: string;
+}
+
+export interface FollowStatusResponse {
+  isFollowing: boolean;
+  followerCount: number;
+  followingCount: number;
+}
+
+export interface RewardRequest {
+  amount: number;
+  message?: string;
+}
+
+export interface SimpleUserResponse {
+  id: string;
+  username: string;
+  nickname: string;
+  avatarUrl?: string;
+}
+
+export interface DreamRewardResponse {
+  id: string;
+  dreamId: string;
+  senderId: string;
+  senderNickname?: string;
+  receiverId: string;
+  amount: number;
+  message?: string;
+  createdAt: string;
 }
 

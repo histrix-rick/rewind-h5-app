@@ -61,6 +61,27 @@
 			"style": {
 				"navigationBarTitleText": "我的"
 			}
+		},
+		{
+			"path": "pages/notification/index",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#fbf9f1"
+			}
+		},
+		{
+			"path": "pages/archive/index",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#fbf9f1"
+			}
+		},
+		{
+			"path": "pages/following/index",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#fbf9f1"
+			}
 		}
 	],
 	"globalStyle": {
