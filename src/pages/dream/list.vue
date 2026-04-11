@@ -64,7 +64,7 @@
           class="swipe-item-wrapper"
         >
           <!-- 左滑操作按钮 - 仿微信样式 -->
-          <view class="swipe-actions">
+          <view class="swipe-actions" :style="getActionsStyle(daydream)">
             <view
               v-if="!daydream.isFinished"
               class="action-btn finish"
@@ -107,10 +107,10 @@
 
               <!-- 进度条 -->
               <view class="progress-section">
+                <text class="progress-text">{{ daydream.progress }}%</text>
                 <view class="progress-bar">
                   <view class="progress-fill" :style="{ width: daydream.progress + '%' }"></view>
                 </view>
-                <text class="progress-text">{{ daydream.progress }}%</text>
               </view>
 
               <view class="daydream-meta">
@@ -166,7 +166,7 @@ import type { DaydreamResponse } from '@/types';
 
 // 常量定义
 const SWIPE_THRESHOLD = 50; // 触发滑动的阈值（px）
-const BUTTON_WIDTH = 80; // 单个操作按钮宽度（px）
+const BUTTON_WIDTH = 100; // 单个操作按钮宽度（px）
 const ANIMATION_DURATION = 200; // 动画时长（ms）
 
 const currentStatus = ref<number | null>(null);
@@ -254,6 +254,15 @@ const getTotalButtonsWidth = (daydream: DaydreamResponse) => {
 
 // 获取卡片样式
 const getCardStyle = (daydream: DaydreamResponse) => {
+  const offset = cardOffsets.value[daydream.id] || 0;
+  return {
+    transform: `translateX(${-offset}px)`,
+    transition: isDragging.value ? 'none' : `transform ${ANIMATION_DURATION}ms ease-out`
+  };
+};
+
+// 获取操作按钮样式
+const getActionsStyle = (daydream: DaydreamResponse) => {
   const offset = cardOffsets.value[daydream.id] || 0;
   return {
     transform: `translateX(${-offset}px)`,
@@ -439,7 +448,7 @@ onMounted(() => {
 }
 
 .header-section {
-  padding: 32rpx;
+  padding: 40rpx 32rpx 32rpx;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -455,15 +464,17 @@ onMounted(() => {
     color: #fff;
     border: none;
     border-radius: 40rpx;
-    padding: 16rpx 32rpx;
-    font-size: 28rpx;
+    padding: 12rpx 28rpx;
+    font-size: 26rpx;
     font-weight: 600;
     display: flex;
     align-items: center;
-    gap: 8rpx;
+    gap: 6rpx;
+    height: auto;
+    line-height: 1.2;
 
     .btn-icon {
-      font-size: 32rpx;
+      font-size: 28rpx;
     }
 
     &::after {
@@ -500,15 +511,21 @@ onMounted(() => {
 
   .filter-scroll {
     white-space: nowrap;
+    display: flex;
+    align-items: center;
 
     .filter-item {
-      display: inline-block;
-      padding: 16rpx 32rpx;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14rpx 28rpx;
       background: #f0eee6;
       border-radius: 40rpx;
-      font-size: 28rpx;
+      font-size: 26rpx;
       color: #564338;
       margin-right: 16rpx;
+      height: 60rpx;
+      box-sizing: border-box;
 
       &.active {
         background: #9b4500;
@@ -522,8 +539,9 @@ onMounted(() => {
     align-items: center;
     justify-content: space-between;
     padding: 24rpx 32rpx;
-    background: linear-gradient(135deg, rgba(155, 69, 0, 0.08) 0%, rgba(86, 67, 56, 0.08) 100%);
+    background: #fff;
     border-radius: 24rpx;
+    border: 1rpx solid #e8e4db;
 
     .archive-icon {
       font-size: 36rpx;
@@ -546,12 +564,11 @@ onMounted(() => {
 
 .daydream-scroll {
   flex: 1;
-  padding: 0 32rpx;
   height: calc(100vh - 400rpx);
 }
 
 .empty-state {
-  padding: 120rpx 0;
+  padding: 120rpx 32rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -583,20 +600,23 @@ onMounted(() => {
 .swipe-item-wrapper {
   position: relative;
   overflow: hidden;
+  width: auto;
+  box-sizing: border-box;
+  margin: 0 30rpx;
   border-radius: 32rpx;
 }
 
 .swipe-actions {
   position: absolute;
   top: 0;
-  right: 0;
+  right: -300px;
   bottom: 0;
   display: flex;
   z-index: 1;
   height: 100%;
 
   .action-btn {
-    width: 160rpx;
+    width: 100px;
     display: flex;
     flex-direction: column;
     align-items: center;
@@ -619,7 +639,6 @@ onMounted(() => {
 
     &.delete {
       background: #ff3b30;
-      border-radius: 0 32rpx 32rpx 0;
     }
   }
 }
@@ -629,14 +648,16 @@ onMounted(() => {
   border-radius: 32rpx;
   padding: 32rpx;
   display: flex;
-  gap: 24rpx;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+  gap: 20rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
   position: relative;
   z-index: 2;
+  width: 100%;
+  box-sizing: border-box;
 
   .daydream-cover {
-    width: 160rpx;
-    height: 160rpx;
+    width: 180rpx;
+    height: 180rpx;
     border-radius: 24rpx;
     overflow: hidden;
     flex-shrink: 0;
@@ -651,17 +672,18 @@ onMounted(() => {
     flex: 1;
     display: flex;
     flex-direction: column;
-    gap: 12rpx;
+    gap: 10rpx;
 
     .daydream-title {
       font-size: 32rpx;
-      font-weight: 700;
+      font-weight: bold;
       color: #1b1c17;
+      margin-bottom: 8rpx;
     }
 
     .daydream-preview {
       font-size: 26rpx;
-      color: #564338;
+      color: #666;
       line-height: 1.6;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -672,14 +694,23 @@ onMounted(() => {
 
     .progress-section {
       display: flex;
-      align-items: center;
-      gap: 16rpx;
-      margin-top: 8rpx;
+      flex-direction: column;
+      gap: 6rpx;
+      margin-top: 6rpx;
+      width: 100%;
+
+      .progress-text {
+        font-size: 22rpx;
+        color: #9b4500;
+        font-weight: 600;
+        text-align: right;
+        align-self: flex-end;
+      }
 
       .progress-bar {
-        flex: 1;
+        width: 100%;
         height: 12rpx;
-        background: #f0eee6;
+        background: #e8e4db;
         border-radius: 6rpx;
         overflow: hidden;
 
@@ -690,21 +721,13 @@ onMounted(() => {
           transition: width 0.3s ease;
         }
       }
-
-      .progress-text {
-        font-size: 24rpx;
-        color: #9b4500;
-        font-weight: 600;
-        min-width: 80rpx;
-        text-align: right;
-      }
     }
 
     .daydream-meta {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 8rpx;
+      margin-top: 10rpx;
 
       .meta-item {
         display: flex;
@@ -719,24 +742,12 @@ onMounted(() => {
         gap: 8rpx;
 
         .tag {
-          padding: 4rpx 12rpx;
-          border-radius: 16rpx;
+          padding: 8rpx 16rpx;
+          border-radius: 32rpx;
           font-size: 22rpx;
-
-          &.public {
-            background: rgba(145, 247, 142, 0.2);
-            color: #2d8a2a;
-          }
-
-          &.private {
-            background: rgba(155, 69, 0, 0.1);
-            color: #9b4500;
-          }
-
-          &.active {
-            background: rgba(255, 140, 66, 0.2);
-            color: #d46a1a;
-          }
+          font-weight: 500;
+          background: rgba(0, 0, 0, 0.05);
+          color: #333;
         }
       }
     }

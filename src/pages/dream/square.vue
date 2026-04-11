@@ -31,6 +31,18 @@
             <view class="dream-preview" v-if="dream.description">
               {{ dream.description.length > 80 ? dream.description.substring(0, 80) + '...' : dream.description }}
             </view>
+
+            <!-- 作者信息 -->
+            <view v-if="dream.author" class="author-section" @click.stop="goToUserProfile(dream.author.id)">
+              <view class="author-avatar">
+                <image v-if="dream.author.avatarUrl" :src="dream.author.avatarUrl" mode="aspectFill" />
+                <text v-else class="avatar-placeholder">{{ dream.author.nickname.charAt(0) }}</text>
+              </view>
+              <view class="author-info">
+                <text class="author-name">{{ dream.author.nickname }}</text>
+              </view>
+            </view>
+
             <view class="dream-footer">
               <view class="dream-date">
                 <text class="date-icon">📅</text>
@@ -125,6 +137,10 @@ const goToDetail = (id: string) => {
   uni.navigateTo({ url: `/pages/dream/detail?id=${id}` });
 };
 
+const goToUserProfile = (userId: string) => {
+  uni.navigateTo({ url: `/pages/user/profile?id=${userId}` });
+};
+
 const formatDate = (dateStr: string) => {
   const date = new Date(dateStr);
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
@@ -169,12 +185,11 @@ onMounted(() => {
 
 .dream-scroll {
   flex: 1;
-  padding: 0 32rpx;
   height: calc(100vh - 200rpx);
 }
 
 .empty-state {
-  padding: 160rpx 0;
+  padding: 160rpx 32rpx;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -207,7 +222,10 @@ onMounted(() => {
   background: #fff;
   border-radius: 32rpx;
   overflow: hidden;
-  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.04);
+  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.06);
+  box-sizing: border-box;
+  width: auto;
+  margin: 0 30rpx;
 
   .dream-cover {
     width: 100%;
@@ -238,11 +256,52 @@ onMounted(() => {
       line-height: 1.6;
     }
 
+    .author-section {
+      display: flex;
+      align-items: center;
+      gap: 16rpx;
+      padding: 16rpx 0;
+      border-top: 1rpx solid #f5f0e6;
+
+      .author-avatar {
+        width: 64rpx;
+        height: 64rpx;
+        border-radius: 50%;
+        background: #e8e0d5;
+        overflow: hidden;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 2rpx solid #e0dcd3;
+
+        image {
+          width: 100%;
+          height: 100%;
+        }
+
+        .avatar-placeholder {
+          font-size: 28rpx;
+          color: #564338;
+          font-weight: 600;
+        }
+      }
+
+      .author-info {
+        flex: 1;
+
+        .author-name {
+          font-size: 28rpx;
+          color: #564338;
+          font-weight: 500;
+        }
+      }
+    }
+
     .dream-footer {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-top: 8rpx;
+      margin-top: 4rpx;
 
       .dream-date {
         display: flex;

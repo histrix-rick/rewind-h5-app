@@ -64,16 +64,37 @@
             </view>
           </view>
 
+          <!-- 作者信息 -->
+          <view v-if="daydream.author" class="author-section" @click="goToUserProfile(daydream.author.id)">
+            <view class="author-avatar">
+              <image v-if="daydream.author.avatarUrl" :src="daydream.author.avatarUrl" mode="aspectFill" />
+              <text v-else class="avatar-placeholder">{{ daydream.author.nickname.charAt(0) }}</text>
+            </view>
+            <view class="author-info">
+              <text class="author-name">{{ daydream.author.nickname }}</text>
+              <text class="author-desc">梦境作者</text>
+            </view>
+          </view>
+
           <!-- 关注和打赏按钮（非所有者显示） -->
           <view v-if="!isOwner" class="action-buttons-section">
             <button
               class="action-btn follow-btn"
               :class="{ 'following': followStatus.isFollowing }"
-              @click="handleFollow"
+              @click="handleFollowUser"
               :disabled="following"
             >
               <text class="btn-icon">{{ followStatus.isFollowing ? '✓' : '+' }}</text>
-              <text>{{ followStatus.isFollowing ? '已关注' : '关注' }}</text>
+              <text>{{ followStatus.isFollowing ? '已关注TA' : '关注TA' }}</text>
+            </button>
+            <button
+              class="action-btn dream-follow-btn"
+              :class="{ 'following': dreamFollowStatus.isFollowing }"
+              @click="handleFollowDream"
+              :disabled="dreamFollowing"
+            >
+              <text class="btn-icon">{{ dreamFollowStatus.isFollowing ? '✓' : '☆' }}</text>
+              <text>{{ dreamFollowStatus.isFollowing ? '已追更' : '追更' }}</text>
             </button>
             <button class="action-btn reward-btn" @click="showRewardModal = true" :disabled="rewarding">
               <text class="btn-icon">💰</text>
@@ -631,6 +652,7 @@
 <script setup lang="ts">
 import { ref, onMounted, onUnmounted, computed } from 'vue';
 import { useUserStore } from '@/stores/user';
+import { useWalletStore } from '@/stores/wallet';
 import {
   getDaydreamDetailById,
   getTimeline,
@@ -658,6 +680,9 @@ import {
   getFollowStatus,
   followUser,
   unfollowUser,
+  getDreamFollowStatus,
+  followDream,
+  unfollowDream,
   rewardDream
 } from '@/api/social';
 import { decisionTemplates, type DecisionTemplate } from '@/data/decisionTemplates';
@@ -679,6 +704,7 @@ import DreamComments from '@/components/DreamComments.vue';
 import RewardModal from '@/components/RewardModal.vue';
 
 const userStore = useUserStore();
+const walletStore = useWalletStore();
 
 // 判断是否是梦境所有者
 const isOwner = computed(() => {
@@ -772,6 +798,11 @@ const followStatus = ref<FollowStatusResponse>({
   followingCount: 0
 });
 const following = ref(false);
+const dreamFollowStatus = ref<{ isFollowing: boolean; followerCount: number }>({
+  isFollowing: false,
+  followerCount: 0
+});
+const dreamFollowing = ref(false);
 const rewarding = ref(false);
 const showRewardModal = ref(false);
 
@@ -944,6 +975,7 @@ const loadDaydream = async () => {
     // 加载关注状态（非所有者时）
     if (daydreamDetail.value && !isOwner.value) {
       loadFollowStatus();
+      loadDreamFollowStatus();
     }
   } catch (e) {
     console.error(e);
@@ -963,8 +995,21 @@ const loadFollowStatus = async () => {
   }
 };
 
-// 关注/取消关注
-const handleFollow = async () => {
+// 加载梦境关注状态
+const loadDreamFollowStatus = async () => {
+  if (!daydreamId.value) return;
+  try {
+    const data = await getDreamFollowStatus(daydreamId.value);
+    if (data) {
+      dreamFollowStatus.value = data;
+    }
+  } catch (e) {
+    console.error('加载梦境关注状态失败', e);
+  }
+};
+
+// 关注/取消关注用户
+const handleFollowUser = async () => {
   const targetUserId = daydream.value?.userId;
   if (!targetUserId || following.value) {
     console.log('无法关注：targetUserId=', targetUserId, 'following=', following.value);
@@ -978,13 +1023,13 @@ const handleFollow = async () => {
       console.log('取消关注成功，返回结果：', result);
       // 重新加载关注状态以获取最新数据
       await loadFollowStatus();
-      uni.showToast({ title: '已取消关注', icon: 'success' });
+      uni.showToast({ title: '已取消关注TA', icon: 'success' });
     } else {
       const result = await followUser({ followingId: targetUserId });
       console.log('关注成功，返回结果：', result);
       // 重新加载关注状态以获取最新数据
       await loadFollowStatus();
-      uni.showToast({ title: '关注成功', icon: 'success' });
+      uni.showToast({ title: '关注TA成功', icon: 'success' });
     }
   } catch (e) {
     console.error('关注操作失败', e);
@@ -992,6 +1037,41 @@ const handleFollow = async () => {
   } finally {
     following.value = false;
   }
+};
+
+// 关注/取消关注梦境
+const handleFollowDream = async () => {
+  if (!daydreamId.value || dreamFollowing.value) {
+    return;
+  }
+  dreamFollowing.value = true;
+  try {
+    if (dreamFollowStatus.value.isFollowing) {
+      const result = await unfollowDream(daydreamId.value);
+      console.log('取消追更成功，返回结果：', result);
+      if (result) {
+        dreamFollowStatus.value = result;
+      }
+      uni.showToast({ title: '已取消追更', icon: 'success' });
+    } else {
+      const result = await followDream(daydreamId.value);
+      console.log('追更成功，返回结果：', result);
+      if (result) {
+        dreamFollowStatus.value = result;
+      }
+      uni.showToast({ title: '追更成功', icon: 'success' });
+    }
+  } catch (e) {
+    console.error('追更操作失败', e);
+    uni.showToast({ title: e instanceof Error ? e.message : '操作失败', icon: 'none' });
+  } finally {
+    dreamFollowing.value = false;
+  }
+};
+
+// 跳转到用户资料页
+const goToUserProfile = (userId: string) => {
+  uni.navigateTo({ url: `/pages/user/profile?id=${userId}` });
 };
 
 // 处理打赏
@@ -1003,6 +1083,8 @@ const handleRewardConfirm = async (amount: number, message?: string) => {
     uni.showToast({ title: '打赏成功', icon: 'success' });
     // 重新加载梦境信息以更新打赏金额
     loadDaydream();
+    // 刷新钱包余额
+    await walletStore.fetchWallet();
   } catch (e) {
     console.error('打赏失败', e);
     uni.showToast({ title: '打赏失败', icon: 'none' });
@@ -1838,9 +1920,74 @@ onUnmounted(() => {
       }
     }
 
+    .dream-follow-btn {
+      background: #fff;
+      color: #564338;
+      border: 2rpx solid #f0eee6;
+
+      &.following {
+        background: linear-gradient(135deg, rgba(255, 140, 66, 0.15) 0%, rgba(145, 247, 142, 0.15) 100%);
+        color: #9b4500;
+        border: 2rpx solid #ff8c42;
+      }
+    }
+
     .reward-btn {
       background: linear-gradient(135deg, #ff8c42 0%, #91f78e 100%);
       color: #fff;
+    }
+  }
+
+  /* 作者信息 */
+  .author-section {
+    display: flex;
+    align-items: center;
+    gap: 16rpx;
+    padding: 20rpx;
+    background: #fbf9f1;
+    border-radius: 20rpx;
+    margin-top: 24rpx;
+
+    .author-avatar {
+      width: 80rpx;
+      height: 80rpx;
+      border-radius: 50%;
+      background: #e8e0d5;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      image {
+        width: 100%;
+        height: 100%;
+      }
+
+      .avatar-placeholder {
+        font-size: 32rpx;
+        color: #564338;
+        font-weight: 600;
+      }
+    }
+
+    .author-info {
+      flex: 1;
+
+      .author-name {
+        font-size: 30rpx;
+        color: #564338;
+        font-weight: 600;
+        display: block;
+        line-height: 1.4;
+      }
+
+      .author-desc {
+        font-size: 24rpx;
+        color: #9b8a7c;
+        display: block;
+        line-height: 1.4;
+      }
     }
   }
 

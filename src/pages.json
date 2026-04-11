@@ -82,6 +82,13 @@
 				"navigationStyle": "custom",
 				"backgroundColor": "#fbf9f1"
 			}
+		},
+		{
+			"path": "pages/user/profile",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#fbf9f1"
+			}
 		}
 	],
 	"globalStyle": {

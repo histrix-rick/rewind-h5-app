@@ -152,7 +152,7 @@ const loadMyDreams = async () => {
 const loadUnreadCount = async () => {
   try {
     const res = await getUnreadCount();
-    unreadCount.value = res.data?.count || 0;
+    unreadCount.value = res?.count || 0;
   } catch (e) {
     console.error(e);
   }

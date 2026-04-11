@@ -144,6 +144,7 @@ export interface DaydreamResponse {
   updatedAt: string;
   deletedAt?: string;
   userAttribute?: UserAttribute;
+  author?: SimpleUserResponse;
 }
 
 export interface UserAttributeResponse {
@@ -715,6 +716,18 @@ export interface SimpleUserResponse {
   username: string;
   nickname: string;
   avatarUrl?: string;
+}
+
+export interface UserDetailResponse {
+  id: string;
+  username: string;
+  nickname: string;
+  avatarUrl?: string;
+  birthDate?: string;
+  gender?: string;
+  followerCount: number;
+  followingCount: number;
+  isFollowing?: boolean;
 }
 
 export interface DreamRewardResponse {
