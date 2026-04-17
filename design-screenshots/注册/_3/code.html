@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+
+<html class="light" lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-primary-container": "#fefcff",
+                        "surface-container-lowest": "#ffffff",
+                        "primary-container": "#0070eb",
+                        "surface-container-low": "#f3f3f8",
+                        "tertiary-fixed-dim": "#ffb595",
+                        "inverse-primary": "#adc6ff",
+                        "inverse-on-surface": "#f0f0f5",
+                        "on-error": "#ffffff",
+                        "surface-dim": "#d9dade",
+                        "on-secondary-container": "#2d4c83",
+                        "on-secondary-fixed-variant": "#26467d",
+                        "on-secondary-fixed": "#001a41",
+                        "surface-variant": "#e2e2e7",
+                        "on-tertiary": "#ffffff",
+                        "tertiary-container": "#c64f00",
+                        "secondary": "#405e96",
+                        "on-secondary": "#ffffff",
+                        "error-container": "#ffdad6",
+                        "surface-container-highest": "#e2e2e7",
+                        "on-primary-fixed-variant": "#004493",
+                        "on-tertiary-fixed-variant": "#7c2e00",
+                        "on-error-container": "#93000a",
+                        "error": "#ba1a1a",
+                        "surface-container-high": "#e8e8ed",
+                        "primary-fixed": "#d8e2ff",
+                        "primary-fixed-dim": "#adc6ff",
+                        "background": "#f9f9fe",
+                        "outline": "#717786",
+                        "on-background": "#1a1c1f",
+                        "on-primary-fixed": "#001a41",
+                        "surface-bright": "#f9f9fe",
+                        "tertiary": "#9e3d00",
+                        "surface-container": "#ededf2",
+                        "on-surface-variant": "#414755",
+                        "inverse-surface": "#2e3034",
+                        "outline-variant": "#c1c6d7",
+                        "surface-tint": "#005bc1",
+                        "on-primary": "#ffffff",
+                        "secondary-container": "#a1befd",
+                        "on-tertiary-fixed": "#351000",
+                        "on-tertiary-container": "#fffbff",
+                        "on-surface": "#1a1c1f",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "tertiary-fixed": "#ffdbcc",
+                        "surface": "#f9f9fe",
+                        "secondary-fixed": "#d8e2ff",
+                        "primary": "#0058bc"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter", "sans-serif"],
+                        "body": ["Inter", "sans-serif"],
+                        "label": ["Inter", "sans-serif"]
+                    }
+                }
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .ios-blur {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="bg-surface font-body text-on-surface antialiased min-h-screen flex items-center justify-center p-6">
+<!-- Top Navigation Anchor (Simulated Shell per Logic) -->
+<!-- Main Content Canvas -->
+<main class="w-full max-w-md mx-auto">
+<!-- iOS Style Modal Container -->
+<div class="bg-surface-container rounded-lg shadow-[0_12px_40px_rgba(26,28,31,0.06)] overflow-hidden border border-white/20">
+<!-- Modal Header -->
+<div class="p-8 pb-4 text-center">
+<div class="inline-flex items-center justify-center w-16 h-16 mb-4 rounded-full bg-primary-fixed">
+<span class="material-symbols-outlined text-primary text-3xl" data-weight="fill" style="font-variation-settings: 'FILL' 1;">verified_user</span>
+</div>
+<h1 class="text-[1.5rem] font-headline font-semibold tracking-tight text-on-surface mb-2">实名认证</h1>
+<p class="text-on-surface-variant text-[1rem] leading-relaxed">请填写您的真实身份信息，以确保账户安全并解锁更多功能。</p>
+</div>
+<!-- Modal Content (Inputs) -->
+<div class="px-8 py-4 space-y-4">
+<!-- Name Field -->
+<div class="space-y-1.5">
+<label class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant px-1">真实姓名</label>
+<div class="relative group">
+<input class="w-full px-4 py-3.5 bg-surface-container-highest/40 rounded-lg border-none focus:ring-0 focus:bg-surface-container-lowest transition-all duration-200 text-on-surface placeholder:text-on-surface-variant/50" placeholder="输入您的真实姓名" type="text"/>
+<div class="absolute inset-0 border border-primary/0 group-focus-within:border-primary/20 rounded-lg pointer-events-none"></div>
+</div>
+</div>
+<!-- ID Field -->
+<div class="space-y-1.5">
+<label class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant px-1">身份证号码</label>
+<div class="relative group">
+<input class="w-full px-4 py-3.5 bg-surface-container-highest/40 rounded-lg border-none focus:ring-0 focus:bg-surface-container-lowest transition-all duration-200 text-on-surface placeholder:text-on-surface-variant/50" placeholder="输入18位身份证号码" type="text"/>
+<div class="absolute inset-0 border border-primary/0 group-focus-within:border-primary/20 rounded-lg pointer-events-none"></div>
+</div>
+</div>
+<div class="flex items-start gap-3 mt-4 px-1">
+<span class="material-symbols-outlined text-on-surface-variant text-sm mt-0.5">info</span>
+<p class="text-[0.75rem] text-on-surface-variant leading-tight">我们将按照《隐私政策》保护您的个人信息，信息仅用于身份核验。</p>
+</div>
+</div>
+<!-- Modal Footer (Buttons) -->
+<div class="p-8 pt-6 grid grid-cols-2 gap-4">
+<button class="h-12 flex items-center justify-center font-medium text-primary bg-surface-container-high rounded-full active:scale-95 transition-all duration-200">
+                    取消
+                </button>
+<button class="h-12 flex items-center justify-center font-medium text-white bg-gradient-to-br from-primary to-primary-container rounded-full shadow-lg shadow-primary/20 active:scale-95 transition-all duration-200">
+                    立即验证
+                </button>
+</div>
+</div>
+</main>
+<!-- Background Decorative Elements -->
+<div class="fixed top-0 left-0 -z-10 w-full h-full overflow-hidden pointer-events-none">
+<div class="absolute top-[10%] left-[15%] w-96 h-96 bg-primary/5 rounded-full blur-[100px]"></div>
+<div class="absolute bottom-[20%] right-[10%] w-[500px] h-[500px] bg-secondary-container/10 rounded-full blur-[120px]"></div>
+</div>
+<!-- Navigation Shell (Suppressed as per task logic for focused modal intent) -->
+<!-- But following the UI designer instructions to include the BottomNavBar if it's a top-level dest. For a verification modal, we hide it for focus. -->
+</body></html>

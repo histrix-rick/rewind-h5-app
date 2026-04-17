@@ -7,39 +7,32 @@
       :class="{ active: currentIndex === index }"
       @click="switchTab(item.pagePath, index)"
     >
-      <text class="tab-icon">{{ currentIndex === index ? item.selectedIcon : item.icon }}</text>
-      <text class="tab-text">{{ item.text }}</text>
+      <text class="material-icon tab-icon" :class="{ 'icon-filled': currentIndex === index }">{{ item.icon }}</text>
+      <text class="tab-text" :class="{ 'font-bold': currentIndex === index }">
+        {{ item.text }}
+      </text>
     </view>
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue';
+import { ref } from 'vue';
 
 const tabList = [
   {
     pagePath: '/pages/index/index',
     text: '首页',
-    icon: '🏠',
-    selectedIcon: '🏡'
+    icon: 'home'
   },
   {
     pagePath: '/pages/dream/square',
     text: '广场',
-    icon: '🌌',
-    selectedIcon: '✨'
-  },
-  {
-    pagePath: '/pages/dream/list',
-    text: '梦境',
-    icon: '🌙',
-    selectedIcon: '⭐'
+    icon: 'explore'
   },
   {
     pagePath: '/pages/mine/index',
     text: '我的',
-    icon: '👤',
-    selectedIcon: '🧑'
+    icon: 'person'
   }
 ];
 
@@ -50,7 +43,6 @@ const switchTab = (pagePath: string, index: number) => {
   uni.reLaunch({ url: pagePath });
 };
 
-// 初始化当前页
 const initCurrentTab = () => {
   const pages = getCurrentPages();
   if (pages.length > 0) {
@@ -67,47 +59,76 @@ initCurrentTab();
 </script>
 
 <style lang="scss" scoped>
+.material-icon {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 48rpx;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
 .custom-tab-bar {
   position: fixed;
   bottom: 0;
-  left: 0;
-  right: 0;
-  height: 120rpx;
-  background: #fff;
+  width: 100%;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(40rpx);
+  -webkit-backdrop-filter: blur(40rpx);
+  border-top: 1px solid rgba(44, 44, 46, 0.15);
+  box-shadow: 0 -1px 0 rgba(0, 0, 0, 0.05);
   display: flex;
-  align-items: center;
   justify-content: space-around;
-  padding-bottom: env(safe-area-inset-bottom);
-  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.06);
-  z-index: 9999;
+  align-items: center;
+  height: 128rpx;
+  padding-left: 48rpx;
+  padding-right: 48rpx;
+  padding-bottom: 0;
+  box-sizing: border-box;
+}
 
-  .tab-item {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 4rpx;
-    height: 100%;
-    transition: all 0.2s ease;
+.tab-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: #94a3b8;
+  transition: all 0.2s;
+  cursor: pointer;
+}
 
-    .tab-icon {
-      font-size: 40rpx;
-      line-height: 1;
-    }
+.tab-item:active {
+  transform: scale(0.9);
+}
 
-    .tab-text {
-      font-size: 22rpx;
-      color: #9b8a7c;
-      font-weight: 500;
-    }
+.tab-item.active {
+  color: #007AFF;
+}
 
-    &.active {
-      .tab-text {
-        color: #9b4500;
-        font-weight: 700;
-      }
-    }
-  }
+.tab-icon {
+  margin-bottom: 4rpx;
+  font-size: 48rpx;
+}
+
+.tab-icon.icon-filled {
+  font-variation-settings: 'FILL' 1;
+}
+
+.tab-text {
+  font-size: 22rpx;
+  font-weight: 500;
+  letter-spacing: 0.01em;
+}
+
+.tab-text.font-bold {
+  font-weight: 700;
 }
 </style>

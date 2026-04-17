@@ -1,0 +1,192 @@
+<!DOCTYPE html><html lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0, viewport-fit=cover" name="viewport">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "on-surface-variant": "#414755",
+                    "inverse-on-surface": "#f0f0f5",
+                    "inverse-primary": "#adc6ff",
+                    "error": "#ba1a1a",
+                    "tertiary-fixed": "#ffdbcc",
+                    "surface-container-highest": "#e2e2e7",
+                    "background": "#f9f9fe",
+                    "surface": "#f9f9fe",
+                    "secondary-fixed-dim": "#adc6ff",
+                    "on-primary": "#ffffff",
+                    "on-error": "#ffffff",
+                    "on-background": "#1a1c1f",
+                    "error-container": "#ffdad6",
+                    "on-secondary": "#ffffff",
+                    "on-secondary-fixed": "#001a41",
+                    "primary-fixed": "#d8e2ff",
+                    "on-tertiary-fixed-variant": "#7c2e00",
+                    "surface-container": "#ededf2",
+                    "on-primary-fixed-variant": "#004493",
+                    "surface-bright": "#f9f9fe",
+                    "secondary-fixed": "#d8e2ff",
+                    "surface-tint": "#005bc1",
+                    "on-secondary-container": "#2d4c83",
+                    "tertiary-fixed-dim": "#ffb595",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed-variant": "#26467d",
+                    "on-primary-container": "#fefcff",
+                    "on-error-container": "#93000a",
+                    "secondary": "#405e96",
+                    "tertiary": "#9e3d00",
+                    "primary-fixed-dim": "#adc6ff",
+                    "outline-variant": "#c1c6d7",
+                    "secondary-container": "#a1befd",
+                    "tertiary-container": "#c64f00",
+                    "on-tertiary-fixed": "#351000",
+                    "primary-container": "#0070eb",
+                    "inverse-surface": "#2e3034",
+                    "on-surface": "#1a1c1f",
+                    "surface-container-low": "#f3f3f8",
+                    "on-tertiary-container": "#fffbff",
+                    "surface-dim": "#d9dade",
+                    "primary": "#0058bc",
+                    "on-tertiary": "#ffffff",
+                    "surface-container-high": "#e8e8ed",
+                    "on-primary-fixed": "#001a41",
+                    "surface-variant": "#e2e2e7",
+                    "outline": "#717786"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter", "sans-serif"],
+                    "body": ["Inter", "sans-serif"],
+                    "label": ["Inter", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #F2F2F7;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .ios-blur {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .squircle {
+            border-radius: 2rem; /* lg in config */
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .ghost-border {
+            border: 0.5px solid rgba(193, 198, 215, 0.3);
+        }
+        input:focus {
+            outline: none !important;
+            border-color: #0058bc !important;
+            ring: 0 !important;
+        }
+        .disabled-overlay {
+            pointer-events: none;
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="text-on-background min-h-screen pb-12">
+<!-- TopAppBar -->
+<main class="px-6 max-w-lg mx-auto pt-12">
+<!-- Hero Section -->
+<section class="mb-10">
+<h1 class="text-[3.5rem] font-bold leading-tight tracking-tight text-on-background mb-2" style="">注册</h1>
+<p class="text-on-surface-variant text-lg font-medium opacity-80" style="">
+                成为白日梦想家，探索你的无限可能
+            </p>
+</section>
+<!-- Verification Highlight CTA (Primary Action) -->
+<section class="mb-8">
+<button class="w-full bg-gradient-to-r from-primary to-primary-container text-white py-5 px-6 squircle flex items-center justify-between shadow-[0_12px_40px_rgba(0,88,188,0.15)] active:scale-[0.98] transition-transform duration-200" style="">
+<div class="flex items-center gap-4">
+<div class="bg-white/20 p-2 rounded-xl">
+<span class="material-symbols-outlined text-white" style="font-variation-settings: &quot;FILL&quot; 1;">verified_user</span>
+</div>
+<span class="font-semibold text-lg" style="">开始实名认证</span>
+</div>
+<span class="material-symbols-outlined" style="">chevron_right</span>
+</button>
+<div class="mt-4 flex items-center justify-center gap-2 text-primary/70">
+<span class="material-symbols-outlined text-[18px]" style="">lock</span>
+<p class="text-sm font-medium" style="">请先完成实名认证以解锁账户注册</p>
+</div>
+</section>
+<!-- Form Card (Unverified/Disabled State) -->
+<div class="bg-white squircle p-8 ghost-border shadow-sm relative overflow-hidden">
+<!-- Disabled Visual Overlay -->
+<div class="absolute inset-0 bg-white/40 z-10 disabled-overlay"></div>
+<form class="space-y-6 opacity-40 disabled-overlay">
+<!-- Group: Identity -->
+<div class="space-y-4">
+<label class="block" style="">
+<span class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant px-1" style="">账号</span>
+<input class="mt-2 block w-full bg-surface-container-highest/40 border-transparent rounded-2xl py-4 px-5 transition-all text-on-surface" disabled="" placeholder="选择一个唯一的用户名" type="text">
+</label>
+<div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+<label class="block" style="">
+<span class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant px-1" style="">密码</span>
+<input class="mt-2 block w-full bg-surface-container-highest/40 border-transparent rounded-2xl py-4 px-5 transition-all text-on-surface" disabled="" placeholder="••••••••" type="password">
+</label>
+<label class="block" style="">
+<span class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant px-1" style="">确认密码</span>
+<input class="mt-2 block w-full bg-surface-container-highest/40 border-transparent rounded-2xl py-4 px-5 transition-all text-on-surface" disabled="" placeholder="••••••••" type="password">
+</label>
+</div>
+</div>
+<div class="py-2"></div>
+<!-- Group: Contact -->
+<div class="space-y-4">
+<label class="block" style="">
+<div class="flex justify-between items-center px-1">
+<span class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant" style="">手机号</span>
+<span class="text-[0.65rem] text-outline font-medium" style="">OPTIONAL</span>
+</div>
+<input class="mt-2 block w-full bg-surface-container-highest/40 border-transparent rounded-2xl py-4 px-5 transition-all text-on-surface" disabled="" placeholder="+86 1XX XXXX XXXX" type="tel">
+</label>
+<label class="block" style="">
+<div class="flex justify-between items-center px-1">
+<span class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant" style="">邮箱</span>
+<span class="text-[0.65rem] text-outline font-medium" style="">OPTIONAL</span>
+</div>
+<input class="mt-2 block w-full bg-surface-container-highest/40 border-transparent rounded-2xl py-4 px-5 transition-all text-on-surface" disabled="" placeholder="hello@example.com" type="email">
+</label>
+</div>
+<!-- Terms -->
+<div class="pt-6">
+<label class="flex items-start gap-3 group" style="">
+<div class="relative flex items-center pt-1">
+<input class="peer h-5 w-5 rounded-md border-outline-variant bg-surface-container text-primary transition-all" disabled="" type="checkbox">
+</div>
+<span class="text-sm text-on-surface-variant leading-relaxed select-none" style="">我同意关于我个人数据的<a class="text-primary font-semibold" href="#" style="">服务协议</a>和<a class="text-primary font-semibold" href="#" style="">隐私政策</a>。</span>
+</label>
+</div>
+<!-- Final Action (Disabled) -->
+<button class="w-full bg-surface-container-high text-primary/40 py-5 squircle font-bold text-lg mt-4 cursor-not-allowed" disabled="" type="button" style="">创建账户</button>
+</form>
+</div>
+<!-- Secondary Option -->
+<p class="text-center mt-8 text-on-surface-variant text-sm font-medium" style="">已有账号？<a class="text-primary font-bold ml-1" href="#" style="">点击登录</a></p>
+</main>
+<!-- Visual Element: Abstract Background Graphic -->
+<div class="fixed top-0 right-0 -z-10 w-[500px] h-[500px] opacity-20 pointer-events-none">
+<div class="w-full h-full rounded-full blur-[120px]" style="background: radial-gradient(circle, rgba(0,88,188,0.4) 0%, rgba(249,249,254,0) 70%);"></div>
+</div>
+</body></html>

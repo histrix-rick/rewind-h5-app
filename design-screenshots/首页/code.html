@@ -1,0 +1,203 @@
+<!DOCTYPE html><html class="light" lang="zh-CN"><head>
+<meta charset="utf-8">
+<meta content="width=device-width, initial-scale=1.0" name="viewport">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "tertiary-container": "#c64f00",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed-variant": "#7c2e00",
+                        "inverse-surface": "#2e3034",
+                        "surface-container-low": "#f3f3f8",
+                        "on-error": "#ffffff",
+                        "on-primary": "#ffffff",
+                        "surface-container-lowest": "#ffffff",
+                        "outline-variant": "#c1c6d7",
+                        "surface": "#f9f9fe",
+                        "on-background": "#1a1c1f",
+                        "tertiary-fixed-dim": "#ffb595",
+                        "outline": "#717786",
+                        "surface-dim": "#d9dade",
+                        "surface-bright": "#f9f9fe",
+                        "primary-fixed-dim": "#adc6ff",
+                        "on-primary-fixed-variant": "#004493",
+                        "secondary-container": "#a1befd",
+                        "error-container": "#ffdad6",
+                        "primary-container": "#0070eb",
+                        "on-tertiary-container": "#fffbff",
+                        "on-error-container": "#93000a",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "tertiary": "#9e3d00",
+                        "secondary": "#405e96",
+                        "on-tertiary": "#ffffff",
+                        "on-surface-variant": "#414755",
+                        "on-primary-container": "#fefcff",
+                        "tertiary-fixed": "#ffdbcc",
+                        "primary": "#0058bc",
+                        "surface-container": "#ededf2",
+                        "on-secondary-fixed-variant": "#26467d",
+                        "background": "#f9f9fe",
+                        "surface-tint": "#005bc1",
+                        "surface-container-high": "#e8e8ed",
+                        "on-secondary": "#ffffff",
+                        "surface-container-highest": "#e2e2e7",
+                        "inverse-primary": "#adc6ff",
+                        "on-primary-fixed": "#001a41",
+                        "surface-variant": "#e2e2e7",
+                        "on-tertiary-fixed": "#351000",
+                        "on-surface": "#1a1c1f",
+                        "primary-fixed": "#d8e2ff",
+                        "on-secondary-container": "#2d4c83",
+                        "on-secondary-fixed": "#001a41",
+                        "secondary-fixed": "#d8e2ff",
+                        "inverse-on-surface": "#f0f0f5"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f2f2f7; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .ios-blur {
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+        }
+        .squircle-lg { border-radius: 2rem; }
+        .squircle-xl { border-radius: 3rem; }
+        .ghost-border { border: 0.5px solid rgba(193, 198, 215, 0.2); }
+    </style>
+<style>
+        body {
+            min-height: max(884px, 100dvh);
+        }
+    </style>
+</head>
+<body class="text-on-surface antialiased pb-32">
+<!-- TopAppBar Section -->
+<main class="max-w-xl mx-auto px-6 pt-8 space-y-8">
+<!-- Welcome & Balance Header -->
+<header class="flex justify-between items-end">
+<div class="space-y-1">
+<h1 class="text-3xl font-bold tracking-tight text-on-surface" style="">晚上好 rick</h1>
+<div class="flex items-center gap-2 text-on-surface-variant">
+<span class="material-symbols-outlined text-[18px]" data-icon="token" style="font-variation-settings: &quot;FILL&quot; 1;">token</span>
+<span class="text-sm font-medium tracking-wide" style=""><br></span>
+</div>
+</div>
+<div class="w-12 h-12 rounded-full overflow-hidden border-[0.5px] border-outline-variant/20 shadow-sm">
+<img class="w-full h-full object-cover" data-alt="Close-up portrait of a young man with a friendly expression in soft studio lighting, professional aesthetic" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD_Zg1Ke_kPqOSTu6H8cCbfU2hedZZGrMksvR-Mea7o8KjQ6ftd_dTRi-Dr4l9O16fWUixBhUGB23Tr8RKMg1QC2ArNumWhKn_3_x_b2MmhPxy4GqGWs03SH0sQ18Tm79I7O1nCCzxJAwIuVdm-kQ3yOxYQo2SyWIlzgSSAp5ZXs5sAkftGgkJInrfyUnH1DJ4GIi3L3FOeXvRFhL21_sMrgZMqJEH1-GxGTZEKwBm9zGPS4KJuFhsWLW1VqnktlDAQCIpAYv4LWA" style="">
+</div>
+</header>
+<!-- Main Hero Action - Updated to match SCREEN_41 styling -->
+<section class="relative group">
+<button class="w-full bg-gradient-to-r from-primary to-primary-container text-white py-5 rounded-full flex items-center justify-center gap-2 shadow-lg shadow-primary/10 active:scale-[0.98] transition-all" style="">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 1;">auto_awesome</span>
+<span class="font-semibold text-lg" style="">开启白日梦</span>
+</button>
+</section>
+<!-- Stats Grid (Data Overview) -->
+<section class="space-y-4">
+<h3 class="text-xs font-bold tracking-widest text-on-surface-variant uppercase ml-2" style="">数据概览</h3>
+<div class="grid grid-cols-3 gap-3">
+<div class="surface-container-lowest squircle-lg p-4 flex flex-col items-center justify-center space-y-1 text-center">
+<span class="text-xl font-bold text-on-surface" style="">1</span>
+<span class="text-[10px] font-bold text-on-surface-variant tracking-wider uppercase" style="">梦境总数</span>
+</div>
+<div class="surface-container-lowest squircle-lg p-4 flex flex-col items-center justify-center space-y-1 text-center">
+<span class="text-xl font-bold text-on-surface" style="">1</span>
+<span class="text-[10px] font-bold text-on-surface-variant tracking-wider uppercase" style="">公开数</span>
+</div>
+<div class="surface-container-lowest squircle-lg p-4 flex flex-col items-center justify-center space-y-1 text-center">
+<span class="text-xl font-bold text-on-surface" style="">191</span>
+<span class="text-[10px] font-bold text-on-surface-variant tracking-wider uppercase" style="">累计获得</span>
+</div>
+</div>
+</section>
+<!-- Recent Entries Section - Updated to SCREEN_41 card style -->
+<section class="space-y-4">
+<div class="flex justify-between items-center px-2">
+<h3 class="text-xs font-bold tracking-widest text-on-surface-variant uppercase" style="">最近白日梦</h3>
+<span class="text-primary text-xs font-bold" style="">查看全部</span>
+</div>
+<div class="space-y-4">
+<!-- Large Image Card from SCREEN_41 -->
+<div class="bg-surface-container-lowest squircle-lg ghost-border overflow-hidden shadow-[0_12px_40px_rgba(26,28,31,0.06)] group transition-all duration-300">
+<div class="relative h-56 overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="cinematic mountain range under starry night sky with ethereal light blue and violet tones" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDP86jF2gjuGrg8BuILzZ3SZUYbHXheL1lvQyhivEQio3kCxb7Jeaot_rUUdfvnLxwD_FSRM1-0v-VffedajkKxagT83DKd_gburHet5bV8i_2Lm_5ZXaIPahlgmNsGztfhlTzlfdXvR6XNsdi-GuPYdMD8tkvQBYv3rqATjIDs7Ag0Yv11YSIpXR1FrgsOlN1x8bFvSkQKnS-G_4u7-EnRztPskKE1CiVDe-WZG4wo8ad319UbNRfmaO_HZ02LB-xtDNiJqPcKrg" style="">
+<div class="absolute top-4 left-4 flex gap-2">
+<span class="bg-white/80 backdrop-blur-md px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider text-primary shadow-sm" style="">公开</span>
+<span class="bg-primary/90 text-white px-3 py-1 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-sm" style="">活跃</span>
+</div>
+</div>
+<div class="p-6">
+<div class="flex justify-between items-start mb-4">
+<h2 class="text-xl font-semibold tracking-tight text-on-surface" style="">重生之我回到了2004年</h2>
+<button class="text-outline-variant hover:text-primary transition-colors" style="">
+<span class="material-symbols-outlined" style="">more_horiz</span>
+</button>
+</div>
+<!-- Progress Section -->
+<div class="mb-6">
+<div class="flex justify-between items-center mb-2">
+<span class="text-xs font-bold text-on-surface-variant uppercase tracking-widest" style="">Progress</span>
+<span class="text-xs font-bold text-primary" style="">0.01%</span>
+</div>
+<div class="h-2 w-full bg-surface-container-low rounded-full overflow-hidden">
+<div class="h-full bg-primary rounded-full transition-all duration-1000" style="width: 1%"></div>
+</div>
+</div>
+<!-- Footer Stats -->
+<div class="flex items-center gap-6 pt-4 border-t border-surface-container-low">
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]" style="">visibility</span>
+<span class="text-xs font-semibold" style="">33 views</span>
+</div>
+<div class="flex items-center gap-1.5 text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]" style="">favorite</span>
+<span class="text-xs font-semibold" style="">0 likes</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+</main>
+<!-- BottomNavBar Section - 3 items from SCREEN_36, straight edge -->
+<nav class="fixed bottom-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-t border-slate-200/30 dark:border-slate-800/30 shadow-[0_-1px_0_rgba(0,0,0,0.05)] flex justify-around items-center h-16 px-6 pb-safe">
+<!-- Home (Active) -->
+<div class="flex flex-col items-center justify-center text-blue-600 dark:text-blue-400 transition-colors duration-300 active:scale-95 cursor-pointer">
+<span class="material-symbols-outlined" style="font-variation-settings: &quot;FILL&quot; 1;">home</span>
+<span class="font-['Inter'] text-[11px] font-medium tracking-tight mt-0.5" style="">首页</span>
+</div>
+<!-- Explore -->
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 transition-colors duration-300 hover:opacity-70" href="#" style="">
+<span class="material-symbols-outlined" style="">explore</span>
+<span class="font-['Inter'] text-[11px] font-medium tracking-tight mt-0.5" style="">广场</span>
+</a>
+<!-- Profile -->
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 transition-colors duration-300 hover:opacity-70" href="#" style="">
+<span class="material-symbols-outlined" style="">person</span>
+<span class="font-['Inter'] text-[11px] font-medium tracking-tight mt-0.5" style="">我的</span>
+</a>
+</nav>
+</body></html>

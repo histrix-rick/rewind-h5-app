@@ -2,23 +2,52 @@
 // 梦境元数据API
 // ==========================================
 
-import { get } from '@/utils/request';
+import { get, post, del } from '@/utils/request';
 import type {
   UserIdentity,
   RelationshipType,
   EducationLevel,
   KnowledgeQuestion,
   RelationshipCategory,
-  QuestionSubject
+  QuestionSubject,
+  CustomIdentity
 } from '@/types';
 
 // ==========================================
 // 用户身份 API
 // ==========================================
 
-// 获取所有激活的用户身份
+// 获取所有激活的用户身份（系统身份 + 当前用户自定义身份）
 export const getActiveIdentities = () => {
   return get<UserIdentity[]>('/api/dream-meta/identities');
+};
+
+// 获取系统身份
+export const getSystemIdentities = () => {
+  return get<UserIdentity[]>('/api/dream-meta/identities/system');
+};
+
+// 获取用户自定义身份
+export const getUserIdentities = () => {
+  return get<CustomIdentity[]>('/api/dream-meta/identities/custom');
+};
+
+// 创建用户自定义身份
+export interface CreateUserIdentityRequest {
+  name: string;
+  icon?: string;
+  description?: string;
+  minAge: number;
+  maxAge: number;
+}
+
+export const createUserIdentity = (data: CreateUserIdentityRequest) => {
+  return post<CustomIdentity>('/api/dream-meta/identities/custom', data);
+};
+
+// 删除用户自定义身份
+export const deleteUserIdentity = (identityId: number) => {
+  return del(`/api/dream-meta/identities/custom/${identityId}`);
 };
 
 // 根据年龄获取适用的用户身份

@@ -39,6 +39,47 @@ export interface RegisterRequest {
   email?: string;
 }
 
+// ==========================================
+// 实名认证相关类型
+// ==========================================
+
+// 实名认证请求
+export interface RealNameVerifyRequest {
+  realName: string;
+  idCardNo: string;
+}
+
+// 实名认证响应
+export interface RealNameVerifyResponse {
+  passed: boolean;
+  message: string;
+  gender?: number;
+  birthDate?: string;
+}
+
+// ==========================================
+// 短信验证码相关类型
+// ==========================================
+
+// 短信模板类型
+export enum SmsTemplateType {
+  LOGIN = 'LOGIN',
+  REGISTER = 'REGISTER',
+  VERIFY = 'VERIFY'
+}
+
+// 发送短信验证码请求
+export interface SendSmsCodeRequest {
+  phone: string;
+  templateType: SmsTemplateType;
+}
+
+// 短信登录请求
+export interface SmsLoginRequest {
+  phone: string;
+  code: string;
+}
+
 // API响应基础结构
 export interface ApiResponse<T = any> {
   code: number;
@@ -142,9 +183,11 @@ export interface DaydreamResponse {
   rewardAmount: number;
   createdAt: string;
   updatedAt: string;
+  authorUpdatedAt?: string;
   deletedAt?: string;
   userAttribute?: UserAttribute;
   author?: SimpleUserResponse;
+  isLiked?: boolean;
 }
 
 export interface UserAttributeResponse {
@@ -219,6 +262,8 @@ export interface DaydreamDetailResponse {
   userAttribute?: UserAttributeResponse;
   context?: DreamContextDetailResponse;
   relationships?: DreamRelationshipDetailResponse[];
+  author?: SimpleUserResponse;
+  isLiked?: boolean;
 }
 
 // ==========================================
@@ -351,8 +396,25 @@ export interface PageResponse<T> {
 
 export interface UserIdentity {
   id: number;
+  userId?: string;
   name: string;
+  icon?: string;
   description?: string;
+  minAge: number;
+  maxAge: number;
+  sortOrder: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 用户自定义身份（兼容旧版本，现在统一使用 UserIdentity）
+export interface CustomIdentity {
+  id: number | string;
+  userId?: string;
+  name: string;
+  icon: string;
+  isCustom: boolean;
   minAge: number;
   maxAge: number;
   sortOrder: number;
@@ -446,7 +508,7 @@ export interface DreamContext {
 }
 
 export interface DreamContextRequest {
-  identityId?: number;
+  identityId?: number | string;
   financialAmount?: number;
   educationLevelId?: number;
   birthProvince?: string;
@@ -730,6 +792,15 @@ export interface UserDetailResponse {
   isFollowing?: boolean;
 }
 
+// 用户统计数据
+export interface UserStatsResponse {
+  dreamCount: number;
+  publicCount: number;
+  totalViews: number;
+  totalLikes: number;
+  totalEarned: number;
+}
+
 export interface DreamRewardResponse {
   id: string;
   dreamId: string;
@@ -739,5 +810,72 @@ export interface DreamRewardResponse {
   amount: number;
   message?: string;
   createdAt: string;
+}
+
+// ==========================================
+// 客服中心相关类型
+// ==========================================
+
+// 工单相关
+export interface Ticket {
+  id: number;
+  userId: string;
+  userNickname?: string;
+  title: string;
+  content: string;
+  category?: string;
+  priority?: string;
+  status: string;
+  assignedAdminId?: number;
+  assignedAdminName?: string;
+  lastReplyTime?: string;
+  replyCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 工单回复
+export interface TicketReply {
+  id: number;
+  ticketId: number;
+  replyerId: number;
+  replyerName: string;
+  isAdmin: boolean;
+  content: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 意见反馈相关
+export interface UserFeedback {
+  id: string;
+  userId: string;
+  categoryId: number;
+  content: string;
+  contact?: string;
+  status: string;
+  createdAt: string;
+  updatedAt: string;
+}
+
+// 反馈分类
+export interface FeedbackCategory {
+  id: number;
+  name: string;
+  description?: string;
+  sortOrder: number;
+  isActive: boolean;
+}
+
+// 知识库
+export interface KnowledgeBase {
+  id: number;
+  categoryId?: number;
+  title: string;
+  content: string;
+  viewCount: number;
+  isActive: boolean;
+  createdAt: string;
+  updatedAt: string;
 }
 

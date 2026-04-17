@@ -1,112 +1,121 @@
 <template>
   <view class="following-page">
-    <!-- 顶部导航栏 -->
-    <view class="nav-bar">
-      <view class="nav-back" @click="goBack">
-        <text class="back-icon">‹</text>
+    <header class="top-nav">
+      <view class="nav-left">
+        <button class="nav-button" @click="goBack">
+          <text class="material-icon">arrow_back_ios</text>
+        </button>
       </view>
-      <view class="nav-title">我的关注</view>
-      <view class="nav-action"></view>
-    </view>
-
-    <!-- 标签页 -->
-    <view class="tabs-nav">
-      <view
-        v-for="tab in tabs"
-        :key="tab.key"
-        :class="['tab-item', { active: activeTab === tab.key }]"
-        @click="activeTab = tab.key"
-      >
-        <text class="tab-text">{{ tab.label }}</text>
+      <view class="nav-center">
+        <h1 class="nav-title">我的关注</h1>
       </view>
-    </view>
+      <view class="nav-right"></view>
+    </header>
 
-    <!-- 内容区域 -->
-    <scroll-view class="content-scroll" scroll-y>
-      <!-- 关注列表 -->
-      <view class="tab-content" v-if="activeTab === 'following'">
-        <view v-if="loading" class="loading-state">
-          <text class="loading-icon">⏳</text>
-          <text class="loading-text">加载中...</text>
+    <main class="main-content">
+      <!-- 标签页 -->
+      <view class="tabs-nav">
+        <view
+          v-for="tab in tabs"
+          :key="tab.key"
+          :class="['tab-item', { active: activeTab === tab.key }]"
+          @click="activeTab = tab.key"
+        >
+          <text class="tab-text">{{ tab.label }}</text>
         </view>
-        <view v-else-if="followingList.length === 0" class="empty-state">
-          <text class="empty-icon">👀</text>
-          <text class="empty-text">还没有关注任何人</text>
-          <text class="empty-subtext">去梦境广场发现有趣的人吧</text>
-        </view>
-        <view v-else class="user-list">
-          <view
-            v-for="user in followingList"
-            :key="user.userId"
-            class="user-item"
-            @click="goToUserProfile(user.userId)"
-          >
-            <view class="user-avatar">
-              <image v-if="user.avatarUrl" :src="user.avatarUrl" mode="aspectFill" />
-              <text v-else class="avatar-text">{{ (user.nickname || user.username || 'U').charAt(0).toUpperCase() }}</text>
-            </view>
-            <view class="user-info">
-              <text class="user-name">{{ user.nickname || user.username }}</text>
-              <text class="user-desc">ID: {{ user.userId?.substring(0, 8) }}...</text>
-            </view>
-            <button
-              class="follow-btn"
-              :class="{ following: user.isFollowing, mutual: user.isMutual }"
-              @click.stop="handleUnfollow(user.userId)"
+      </view>
+
+      <!-- 内容区域 -->
+      <scroll-view class="content-scroll" scroll-y>
+        <!-- 关注列表 -->
+        <view class="tab-content" v-if="activeTab === 'following'">
+          <view v-if="loading" class="loading-state">
+            <text class="material-icon loading-icon">hourglass_empty</text>
+            <text class="loading-text">加载中...</text>
+          </view>
+          <view v-else-if="followingList.length === 0" class="empty-state">
+            <text class="material-icon empty-icon">visibility_off</text>
+            <text class="empty-text">还没有关注任何人</text>
+            <text class="empty-subtext">去梦境广场发现有趣的人吧</text>
+          </view>
+          <view v-else class="user-list">
+            <view
+              v-for="user in followingList"
+              :key="user.userId"
+              class="user-item"
+              @click="goToUserProfile(user.userId)"
             >
-              {{ user.isMutual ? '互相关注' : '已关注' }}
-            </button>
+              <view class="user-avatar">
+                <image v-if="user.avatarUrl" :src="user.avatarUrl" mode="aspectFill" />
+                <view v-else class="avatar-placeholder">
+                  <text>{{ (user.nickname || user.username || 'U').charAt(0).toUpperCase() }}</text>
+                </view>
+              </view>
+              <view class="user-info">
+                <text class="user-name">{{ user.nickname || user.username }}</text>
+                <text class="user-desc">ID: {{ user.userId?.substring(0, 8) }}...</text>
+              </view>
+              <button
+                class="follow-btn"
+                :class="{ following: user.isFollowing, mutual: user.isMutual }"
+                @click.stop="handleUnfollow(user.userId)"
+              >
+                {{ user.isMutual ? '互相关注' : '已关注' }}
+              </button>
+            </view>
           </view>
         </view>
-      </view>
 
-      <!-- 粉丝列表 -->
-      <view class="tab-content" v-if="activeTab === 'followers'">
-        <view v-if="loading" class="loading-state">
-          <text class="loading-icon">⏳</text>
-          <text class="loading-text">加载中...</text>
-        </view>
-        <view v-else-if="followersList.length === 0" class="empty-state">
-          <text class="empty-icon">🤝</text>
-          <text class="empty-text">还没有粉丝</text>
-          <text class="empty-subtext">分享你的梦境给更多人看吧</text>
-        </view>
-        <view v-else class="user-list">
-          <view
-            v-for="user in followersList"
-            :key="user.userId"
-            class="user-item"
-            @click="goToUserProfile(user.userId)"
-          >
-            <view class="user-avatar">
-              <image v-if="user.avatarUrl" :src="user.avatarUrl" mode="aspectFill" />
-              <text v-else class="avatar-text">{{ (user.nickname || user.username || 'U').charAt(0).toUpperCase() }}</text>
-            </view>
-            <view class="user-info">
-              <text class="user-name">{{ user.nickname || user.username }}</text>
-              <text class="user-desc">ID: {{ user.userId?.substring(0, 8) }}...</text>
-            </view>
-            <button
-              v-if="!user.isFollowing"
-              class="follow-btn"
-              :class="{ loading: followingIds.includes(user.userId) }"
-              :disabled="followingIds.includes(user.userId)"
-              @click.stop="handleFollow(user.userId)"
+        <!-- 粉丝列表 -->
+        <view class="tab-content" v-if="activeTab === 'followers'">
+          <view v-if="loading" class="loading-state">
+            <text class="material-icon loading-icon">hourglass_empty</text>
+            <text class="loading-text">加载中...</text>
+          </view>
+          <view v-else-if="followersList.length === 0" class="empty-state">
+            <text class="material-icon empty-icon">group</text>
+            <text class="empty-text">还没有粉丝</text>
+            <text class="empty-subtext">分享你的梦境给更多人看吧</text>
+          </view>
+          <view v-else class="user-list">
+            <view
+              v-for="user in followersList"
+              :key="user.userId"
+              class="user-item"
+              @click="goToUserProfile(user.userId)"
             >
-              {{ followingIds.includes(user.userId) ? '关注中...' : '回关' }}
-            </button>
-            <button
-              v-else
-              class="follow-btn"
-              :class="{ following: user.isFollowing, mutual: user.isMutual }"
-              @click.stop="handleUnfollow(user.userId)"
-            >
-              {{ user.isMutual ? '互相关注' : '已关注' }}
-            </button>
+              <view class="user-avatar">
+                <image v-if="user.avatarUrl" :src="user.avatarUrl" mode="aspectFill" />
+                <view v-else class="avatar-placeholder">
+                  <text>{{ (user.nickname || user.username || 'U').charAt(0).toUpperCase() }}</text>
+                </view>
+              </view>
+              <view class="user-info">
+                <text class="user-name">{{ user.nickname || user.username }}</text>
+                <text class="user-desc">ID: {{ user.userId?.substring(0, 8) }}...</text>
+              </view>
+              <button
+                v-if="!user.isFollowing"
+                class="follow-btn"
+                :class="{ loading: followingIds.includes(user.userId) }"
+                :disabled="followingIds.includes(user.userId)"
+                @click.stop="handleFollow(user.userId)"
+              >
+                {{ followingIds.includes(user.userId) ? '关注中...' : '回关' }}
+              </button>
+              <button
+                v-else
+                class="follow-btn"
+                :class="{ following: user.isFollowing, mutual: user.isMutual }"
+                @click.stop="handleUnfollow(user.userId)"
+              >
+                {{ user.isMutual ? '互相关注' : '已关注' }}
+              </button>
+            </view>
           </view>
         </view>
-      </view>
-    </scroll-view>
+      </scroll-view>
+    </main>
   </view>
 </template>
 
@@ -138,10 +147,8 @@ const loadFollowing = async () => {
   loading.value = true;
   try {
     const data = await getMyFollowing();
-    console.log('关注ID列表:', data);
     if (data && data.length > 0) {
       followingIds.value = data.map((id: string) => id);
-      // 先直接显示占位数据
       followingList.value = data.map((userId: string) => ({
         userId,
         nickname: '用户' + userId.substring(0, 4),
@@ -150,10 +157,8 @@ const loadFollowing = async () => {
         isMutual: followerIds.value.includes(userId)
       }));
 
-      // 再异步获取用户详情
       try {
         const userData = await getUsersBatch(data);
-        console.log('批量用户详情:', userData);
         if (userData) {
           const userMap = new Map<string, any>();
           userData.forEach((user: any) => {
@@ -191,10 +196,8 @@ const loadFollowers = async () => {
   loading.value = true;
   try {
     const data = await getMyFollowers();
-    console.log('粉丝ID列表:', data);
     if (data && data.length > 0) {
       followerIds.value = data.map((id: string) => id);
-      // 先直接显示，不调用批量API
       followersList.value = data.map((userId: string) => ({
         userId,
         nickname: '用户' + userId.substring(0, 4),
@@ -203,10 +206,8 @@ const loadFollowers = async () => {
         isMutual: followingIds.value.includes(userId)
       }));
 
-      // 再异步获取用户详情
       try {
         const userData = await getUsersBatch(data);
-        console.log('批量用户详情:', userData);
         if (userData) {
           const userMap = new Map<string, any>();
           userData.forEach((user: any) => {
@@ -229,7 +230,6 @@ const loadFollowers = async () => {
         console.error('获取用户详情失败', e);
       }
 
-      // 异步获取关注状态
       for (const item of followersList.value) {
         try {
           const statusRes = await getFollowStatus(item.userId);
@@ -257,13 +257,11 @@ const handleFollow = async (userId: string) => {
   try {
     await followUser({ followingId: userId });
     uni.showToast({ title: '关注成功', icon: 'success' });
-    // 更新粉丝列表中的关注状态
     const user = followersList.value.find(u => u.userId === userId);
     if (user) {
       user.isFollowing = true;
       user.isMutual = true;
     }
-    // 同时也添加到followingIds，用于互相关注判断
     if (!followingIds.value.includes(userId)) {
       followingIds.value.push(userId);
     }
@@ -279,11 +277,9 @@ const handleUnfollow = async (userId: string) => {
     await unfollowUser(userId);
     uni.showToast({ title: '已取消关注', icon: 'success' });
 
-    // 从关注列表中移除
     followingList.value = followingList.value.filter(u => u.userId !== userId);
     followingIds.value = followingIds.value.filter(id => id !== userId);
 
-    // 更新粉丝列表中的关注状态
     const user = followersList.value.find(u => u.userId === userId);
     if (user) {
       user.isFollowing = false;
@@ -304,7 +300,6 @@ watch(activeTab, (newTab) => {
 });
 
 onMounted(async () => {
-  // 先加载关注列表获取followingIds，用于互相关注判断
   try {
     const followingData = await getMyFollowing();
     if (followingData && followingData.length > 0) {
@@ -323,94 +318,132 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
+.material-icon {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 48rpx;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
 .following-page {
   min-height: 100vh;
-  background: #fbf9f1;
+  background-color: #F2F2F7;
+  padding-bottom: 80px;
+}
+
+.top-nav {
+  position: fixed;
+  top: 0;
+  width: 100%;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(30rpx);
+  -webkit-backdrop-filter: blur(30rpx);
+  border-bottom: 1px solid rgba(44, 44, 46, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32rpx;
+  height: 128rpx;
+  box-sizing: border-box;
+}
+
+.nav-left,
+.nav-right {
+  width: 80rpx;
+  display: flex;
+  align-items: center;
+}
+
+.nav-right {
+  justify-content: flex-end;
+}
+
+.nav-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.nav-button {
+  color: #007AFF;
+  display: flex;
+  align-items: center;
+  background: none;
+  border: none;
+  padding: 0;
+  transition: transform 0.2s;
+}
+
+.nav-button:active {
+  transform: scale(0.9);
+}
+
+.nav-title {
+  font-weight: 600;
+  font-size: 36rpx;
+  margin: 0;
+}
+
+.main-content {
+  padding-top: 128rpx;
+  flex: 1;
   display: flex;
   flex-direction: column;
 }
 
-.nav-bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 16rpx 32rpx;
-  padding-top: calc(16rpx + env(safe-area-inset-top));
-  background: #fff;
-
-  .nav-back,
-  .nav-action {
-    width: 60rpx;
-    height: 60rpx;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .nav-title {
-    font-size: 32rpx;
-    font-weight: 700;
-    color: #1b1c17;
-  }
-
-  .back-icon {
-    font-size: 48rpx;
-    color: #1b1c17;
-    line-height: 1;
-  }
-}
-
 .tabs-nav {
   display: flex;
-  background: #fff;
-  border-bottom: 1rpx solid #f0eee6;
+  background: #ffffff;
+  padding: 8rpx;
+  margin: 16rpx 32rpx;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 
   .tab-item {
     flex: 1;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 24rpx 16rpx;
-    position: relative;
-    transition: all 0.3s ease;
-
-    &::after {
-      content: '';
-      position: absolute;
-      bottom: 0;
-      left: 50%;
-      transform: translateX(-50%);
-      width: 0;
-      height: 4rpx;
-      background: linear-gradient(90deg, #ff8c42 0%, #91f78e 100%);
-      border-radius: 2rpx 2rpx 0 0;
-      transition: width 0.3s ease;
-    }
+    padding: 20rpx 16rpx;
+    border-radius: 12rpx;
+    transition: all 0.2s ease;
 
     &.active {
-      &::after {
-        width: 60rpx;
-      }
+      background: #007AFF;
 
       .tab-text {
-        color: #1b1c17;
-        font-weight: 700;
+        color: #ffffff;
+        font-weight: 600;
       }
     }
 
     .tab-text {
       font-size: 28rpx;
-      color: #9b8a7c;
+      color: #717786;
+      font-weight: 500;
     }
   }
 }
 
 .content-scroll {
   flex: 1;
+  height: calc(100vh - 240rpx);
 }
 
 .tab-content {
   padding: 32rpx;
+  padding-top: 0;
 }
 
 .loading-state,
@@ -419,24 +452,25 @@ onMounted(async () => {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 120rpx 32rpx;
+  padding: 160rpx 32rpx;
   gap: 16rpx;
 
   .loading-icon,
   .empty-icon {
-    font-size: 80rpx;
+    font-size: 120rpx;
+    color: #C1C6D7;
   }
 
   .loading-text,
   .empty-text {
     font-size: 28rpx;
-    color: #564338;
-    font-weight: 600;
+    color: #717786;
+    font-weight: 500;
   }
 
   .empty-subtext {
     font-size: 24rpx;
-    color: #9b8a7c;
+    color: #C1C6D7;
   }
 }
 
@@ -449,31 +483,42 @@ onMounted(async () => {
 .user-item {
   display: flex;
   align-items: center;
-  padding: 24rpx;
-  background: #fff;
+  padding: 28rpx 32rpx;
+  background: #ffffff;
   border-radius: 24rpx;
-  gap: 20rpx;
+  gap: 24rpx;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
+  transition: background 0.2s;
+
+  &:active {
+    background: #F3F3F8;
+  }
 
   .user-avatar {
     width: 96rpx;
     height: 96rpx;
     border-radius: 50%;
-    background: linear-gradient(135deg, #ff8c42 0%, #91f78e 100%);
+    overflow: hidden;
+    flex-shrink: 0;
+    background: linear-gradient(135deg, #0058bc 0%, #0070eb 100%);
     display: flex;
     align-items: center;
     justify-content: center;
-    overflow: hidden;
-    flex-shrink: 0;
 
     image {
       width: 100%;
       height: 100%;
     }
 
-    .avatar-text {
-      font-size: 36rpx;
+    .avatar-placeholder {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #ffffff;
+      font-size: 40rpx;
       font-weight: 700;
-      color: #fff;
     }
   }
 
@@ -486,22 +531,22 @@ onMounted(async () => {
     .user-name {
       font-size: 30rpx;
       font-weight: 600;
-      color: #1b1c17;
+      color: #1a1c1f;
     }
 
     .user-desc {
       font-size: 22rpx;
-      color: #9b8a7c;
+      color: #717786;
     }
   }
 
   .follow-btn {
-    padding: 12rpx 28rpx;
-    background: linear-gradient(135deg, #ff8c42 0%, #91f78e 100%);
-    color: #fff;
+    padding: 16rpx 32rpx;
+    background: #007AFF;
+    color: #ffffff;
     border: none;
-    border-radius: 32rpx;
-    font-size: 24rpx;
+    border-radius: 9999px;
+    font-size: 26rpx;
     font-weight: 600;
     flex-shrink: 0;
 
@@ -510,22 +555,22 @@ onMounted(async () => {
     }
 
     &.following {
-      background: #f0eee6;
-      color: #564338;
+      background: #F2F2F7;
+      color: #717786;
     }
 
     &.mutual {
-      background: linear-gradient(135deg, rgba(255, 140, 66, 0.1) 0%, rgba(145, 247, 142, 0.1) 100%);
-      color: #2d8a2a;
-      border: 1rpx solid #91f78e;
+      background: rgba(0, 122, 255, 0.1);
+      color: #007AFF;
+      border: 1px solid rgba(0, 122, 255, 0.3);
     }
 
     &.loading {
-      opacity: 0.5;
+      opacity: 0.6;
     }
 
     &:disabled {
-      opacity: 0.5;
+      opacity: 0.6;
     }
   }
 }

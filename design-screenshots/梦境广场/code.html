@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container-highest": "#e2e2e7",
+                    "on-secondary": "#ffffff",
+                    "secondary-fixed-dim": "#adc6ff",
+                    "primary-fixed": "#d8e2ff",
+                    "on-primary-container": "#fefcff",
+                    "surface-variant": "#e2e2e7",
+                    "on-tertiary-fixed": "#351000",
+                    "on-surface": "#1a1c1f",
+                    "on-secondary-fixed": "#001a41",
+                    "inverse-surface": "#2e3034",
+                    "surface-container-lowest": "#ffffff",
+                    "primary-fixed-dim": "#adc6ff",
+                    "outline": "#717786",
+                    "on-secondary-fixed-variant": "#26467d",
+                    "on-primary-fixed-variant": "#004493",
+                    "on-primary-fixed": "#001a41",
+                    "error": "#ba1a1a",
+                    "surface-container": "#ededf2",
+                    "tertiary-fixed": "#ffdbcc",
+                    "surface-bright": "#f9f9fe",
+                    "primary-container": "#0070eb",
+                    "tertiary": "#9e3d00",
+                    "outline-variant": "#c1c6d7",
+                    "on-surface-variant": "#414755",
+                    "tertiary-fixed-dim": "#ffb595",
+                    "surface-tint": "#005bc1",
+                    "surface-container-high": "#e8e8ed",
+                    "secondary-fixed": "#d8e2ff",
+                    "on-background": "#1a1c1f",
+                    "secondary": "#405e96",
+                    "error-container": "#ffdad6",
+                    "surface": "#f2f2f7",
+                    "primary": "#0058bc",
+                    "on-secondary-container": "#2d4c83",
+                    "on-tertiary-fixed-variant": "#7c2e00",
+                    "inverse-on-surface": "#f0f0f5",
+                    "background": "#f2f2f7",
+                    "on-primary": "#ffffff",
+                    "on-tertiary": "#ffffff",
+                    "secondary-container": "#a1befd",
+                    "on-tertiary-container": "#fffbff",
+                    "surface-container-low": "#f3f3f8",
+                    "on-error-container": "#93000a",
+                    "surface-dim": "#d9dade",
+                    "on-error": "#ffffff",
+                    "inverse-primary": "#adc6ff",
+                    "tertiary-container": "#c64f00"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter", "sans-serif"],
+                    "body": ["Inter", "sans-serif"],
+                    "label": ["Inter", "sans-serif"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body { font-family: 'Inter', sans-serif; background-color: #f2f2f7; }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+            vertical-align: middle;
+        }
+        .squircle-lg { border-radius: 2rem; }
+        .squircle-xl { border-radius: 3rem; }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+</head>
+<body class="text-on-surface">
+<main class="pt-8 pb-24 px-6 max-w-2xl mx-auto">
+<!-- Search Section -->
+<div class="mb-8">
+<div class="relative group">
+<div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]">search</span>
+</div>
+<input class="w-full bg-surface-container-highest border-none rounded-2xl py-4 pl-12 pr-4 text-body-lg focus:ring-1 focus:ring-primary/20 focus:bg-surface-container-lowest transition-all duration-300 placeholder:text-on-surface-variant/60" placeholder="搜索梦境..." type="text"/>
+</div>
+</div>
+<!-- Featured Dream Bento Card -->
+<section class="mb-10">
+<div class="group relative overflow-hidden squircle-lg bg-surface-container-lowest shadow-[0_12px_40px_rgba(26,28,31,0.04)] hover:shadow-[0_20px_50px_rgba(26,28,31,0.08)] transition-all duration-500">
+<div class="aspect-[16/10] overflow-hidden">
+<img class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" data-alt="Ethereal mountain landscape with glowing purple mist and floating geometric shapes at twilight" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBttlHEERlJ0QuFyA-sFco0nfjUOzSXAuuD1KAqfC3VNEpfDVVfPuRN76PIIah7wq6gwll_6VrllhK5U9fmHlv72XkF-Ia4pthb2kiXzIdXxwevQZF2sZr-bnTLCUS4iO8z-dQJhTdoqRYWCXxXinE3Oq042Fb_AGOx9tUevU0iEwE22YCPgVVQibpBGmVHhbh7cygbtHZBI0CB-m25uJJdGyfA3CwFtYuoh7JQE45-VMHYLUCjNYN1aQUDW2lnd4Hb65xmVSt6EQ"/>
+</div>
+<div class="p-6">
+<div class="flex items-center gap-2 mb-3">
+<span class="bg-primary/10 text-primary text-[10px] font-bold uppercase tracking-widest px-2 py-1 rounded-full">Editor's Choice</span>
+</div>
+<h2 class="text-2xl font-semibold tracking-tight mb-4 text-on-surface">我也做个梦：关于云端的记忆</h2>
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Profile photo of a young woman with a serene expression and soft cinematic lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuACJrM2E40jCdnCMaHhc9MQ9W7auP-E1GlA4Hq0noyJYhfzBosRC3OhOyzLD6WesyEtdcwFcMrRKN_R2KKji7sswusNWMFbukfd6vtnXPQTNlo_vqd47m7PzqKBo43sOoWs76wnP_1tqTm8u8rGHBcptuk_Tw-L1KoHwFcLAyCNXxYvCUmNFYyUuP-GcNrWnHNF_DWN3Wbfhg51uJlsBWZXYaUpI8k1Chdf59CBhwC84BfULuRGJUsGlxF1Lt7CX-GvcYSoguoSvw"/>
+<div class="flex flex-col">
+<span class="text-sm font-medium">林晓晓</span>
+<span class="text-xs text-on-surface-variant">2小时前</span>
+</div>
+</div>
+<div class="flex items-center gap-4 text-on-surface-variant">
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]">visibility</span>
+<span class="text-xs font-medium">1.2k</span>
+</div>
+<div class="flex items-center gap-1">
+<span class="material-symbols-outlined text-[18px]" style="font-variation-settings: 'FILL' 1;">favorite</span>
+<span class="text-xs font-medium text-primary">428</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Masonry-style Grid for Feed -->
+<div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+<!-- Card 1 -->
+<div class="bg-surface-container-lowest squircle-lg overflow-hidden flex flex-col shadow-[0_8px_30px_rgba(26,28,31,0.04)]">
+<div class="aspect-square">
+<img class="w-full h-full object-cover" data-alt="Abstract architectural spiral staircase in monochrome with dramatic shadows and minimalist geometry" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBtoRpb5Ux0qEbkS2-siCwx5OjVJ6zs4Z87UWCrQEJDismniF_3c4MLJMUZIvMeCuxPgwAFj_neUdZORsCW0CFpUf27K45yCnSyII2IuUyY0KOyQ5dEQcsUXbRkFKrT5s1_7PejQr25xAXi2RrS36ipTfq7i9W4xWLdXcrGoaEMSrHi3holW6vzRiSNpZ7VgLkSTG1dt94AnQebtbMjyD8ZbTMcp7nSIxtyblBT5UM3dKkqEu8HlYTgUqwNWdFloyaTH2rhrbZ_Kw"/>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<h3 class="text-lg font-medium tracking-tight mb-4 flex-1">失落的螺旋城市</h3>
+<div class="flex items-center justify-between mt-auto pt-4 border-t border-outline-variant/10">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-slate-200 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Portrait of a creative professional man wearing glasses in a soft lit studio" src="https://lh3.googleusercontent.com/aida-public/AB6AXuABaT_1YQ5YQ2vf6rLVwsAT26YmIuER-5Qw09BUCjJEBQUJRlZIksAsBDf0hw3sFcno5eRYl6W9wTda4nxhcYfD30eILZ0yPy0k-JfAnDpIPbeORyMjl11dCVyJ4ElwcktbXfCb3-TZGgOGhw521JaVyA7hYBOoMJRtXxRU9emnfvtokT80Ahaqc9nFPZnWKMTCi0_NUKxxeTsC5mfA12L9YSPKg8tS2ZtP8Tbn6FdPkyVwlQJjRcZnqlL6sStY0BttsZfegaKERw"/>
+</div>
+<span class="text-[12px] font-medium">陈默</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant/60">
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+<span class="text-[12px]">89</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 2 -->
+<div class="bg-surface-container-lowest squircle-lg overflow-hidden flex flex-col shadow-[0_8px_30px_rgba(26,28,31,0.04)]">
+<div class="aspect-square">
+<img class="w-full h-full object-cover" data-alt="Vibrant digital dreamscape with neon jellyfish floating through a dark forest with bioluminescent plants" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDHsglsTGTCKCkx99WGgTLd1pf2QZwbKN4HimKQl2s28Htng0wDICvdiaiQNUsnOTiOTw-8eSyMnZ90VS4-GVKlNh-K5tDHbXm0IQiaqQ69K3sWewpSZp1oU-CWi0UPxGa3--lXQJ7CzlXqXg_Ch3W5An6vzSTV2M1FOr89vRW73Cj6OXu-K_OaNVMTGDrXgnFpnnU-ij6IPsCbXrFmDhKyPfOBfGqMYwXdHKULzdUiIJYs63fmtLRInE8kREFl7X-CsaXXI17ggQ"/>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<h3 class="text-lg font-medium tracking-tight mb-4 flex-1">深海里的霓虹森林</h3>
+<div class="flex items-center justify-between mt-auto pt-4 border-t border-outline-variant/10">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-slate-200 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Natural portrait of a smiling woman with soft sunlight illuminating her face" src="https://lh3.googleusercontent.com/aida-public/AB6AXuD3cs3PtnquDOoj86mTZOsHejWWPzNRof2H4dpq4CPee00PzYKgh2ko31WPcMHlJ32D3Xf_KIC05f-Flr_THY7SKNs0OmK7RIcyNHKdWOCB8T3xVwyH09i_0SGG2Wxbv5zaMJ7rg8nU4YZo4Ud_R02pCwRY9GPCv7_yov0uPEk30d96MpZmOYTbzxC9ieTLZTw4dAVdj0sIMqHlb5rsi1o_HthcCjo-HTbFiHYxYX8tvn7EUMY2UYO6WRx_qeej3ulq3B-0KJpVSw"/>
+</div>
+<span class="text-[12px] font-medium">苏苏</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant/60">
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+<span class="text-[12px]">214</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 3 -->
+<div class="bg-surface-container-lowest squircle-lg overflow-hidden flex flex-col shadow-[0_8px_30px_rgba(26,28,31,0.04)]">
+<div class="aspect-square">
+<img class="w-full h-full object-cover" data-alt="Cinematic shot of a lone figure standing on a sand dune under a vast starry night sky" src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfRAKbeLeRHEedD1Lu2nz-xpatWRbxAo7FNY2Ba1smc8gaLwsqtLbQOzGben_wDioqrzsTbjrolUb-bPR8FWkraObp8NQqi2hqeClQgy3Ogfii-qPB8QDWB5MAPV1vhJK9lvzmPNmnSygynnM48F-RZ0JBA210lmo43_X9QRH0YphZHMpAyNBlZx_ccmFyzac3tStu63S4I5t1fCKNKepJEzcYc-uqmleGZoGh0O0W944tNiLHomusD04a6M2xxB3exropAuBKxw"/>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<h3 class="text-lg font-medium tracking-tight mb-4 flex-1">在星空下独自漫步</h3>
+<div class="flex items-center justify-between mt-auto pt-4 border-t border-outline-variant/10">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-slate-200 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Portrait of a young man with sharp features and modern lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCayjKuAzDU4xy4whqYHxb7m3IR-orjicW4M-MRyHSnFmhCToYWoTrjth_-ZiAIyUEkpWABqrnwTzYe3bmo6qt5Eq9IFxtyr55at817AkpbVwejmRenXhsla2Jh-UQxe7qnt8o7szrt-rA-W95IchF14oBwqRomPPsgRWJbPB3DiUmAlMalKv_hJ7KYvCo8d_-yQmaVUzaTCHkK1GPcXmL3SJaAVC5K9hC0CyNx6Ipr3svf6bIYYbkNOimWAI3SJzPFcxmCqHe8_Q"/>
+</div>
+<span class="text-[12px] font-medium">阿北</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant/60">
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+<span class="text-[12px]">156</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Card 4 -->
+<div class="bg-surface-container-lowest squircle-lg overflow-hidden flex flex-col shadow-[0_8px_30px_rgba(26,28,31,0.04)]">
+<div class="aspect-square">
+<img class="w-full h-full object-cover" data-alt="Surreal digital art featuring a floating island with a waterfall pouring into a sea of clouds" src="https://lh3.googleusercontent.com/aida-public/AB6AXuB6Kha6Rx6xVrlqas9I5VLNoDnRrzk28-e-_jzOY_x6P0f5pmGNbjUAQO5HuLDC62E5aZ3-gvmCbT75QL7uAZnSmVCft67Y4D8h7b0uQBIunv0AzwZ0w94OGdcvPCgghjKfqPYM3aeggSHXGC6GcRFc6NBhslGAKMSM4l4VOlTMxDWsISvmgJU9bUrSC4Jct-WrvMfmL0Kv5awcgBxEW_9Q4y8RxC4hYeScfXrCrNvf0YyUjxDZDPa_iM-vNVsFb2bziqr4xjWGhg"/>
+</div>
+<div class="p-5 flex-1 flex flex-col">
+<h3 class="text-lg font-medium tracking-tight mb-4 flex-1">天空之岛的雨季</h3>
+<div class="flex items-center justify-between mt-auto pt-4 border-t border-outline-variant/10">
+<div class="flex items-center gap-2">
+<div class="w-6 h-6 rounded-full bg-slate-200 overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="Artistic portrait of a woman in soft focus with pastel color palette" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBIBg5qzJufDx_WgSa7wpFT0HFQVtV7f4QjfnBzZeYT6DMA7ZU-8t8CNpOQ_pB2-YuDKJDku87pU2gXj0gxq3giTl2kA0KdxlsV7Lcw02p04vbjAI5TgoVXqvP_jJBPnjlF4GPMWNivw7fjumbMfcmPm99o3zl39Vq6XXr0QxqtbcT69-wzz1xKtgvN-Pms4HQ-fkDEUhu9_cHmouVnLPuX8Ko1RRJ4uu9FuNcics2MxG-K5T_H93vMX3INhBo8rLxG3yUGARshjw"/>
+</div>
+<span class="text-[12px] font-medium">小鱼</span>
+</div>
+<div class="flex items-center gap-2 text-on-surface-variant/60">
+<span class="material-symbols-outlined text-[16px]">favorite</span>
+<span class="text-[12px]">342</span>
+</div>
+</div>
+</div>
+</div>
+</div>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 w-full z-50 pb-safe bg-white/90 dark:bg-slate-900/90 backdrop-blur-xl flex justify-around items-center h-16 px-8 border-t border-outline-variant/20">
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-primary transition-colors active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined mb-0.5">home</span>
+<span class="text-[11px] font-medium">首页</span>
+</a>
+<a class="flex flex-col items-center justify-center text-primary active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined mb-0.5" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span class="text-[11px] font-bold">广场</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-primary transition-colors active:scale-90 duration-200" href="#">
+<span class="material-symbols-outlined mb-0.5">person</span>
+<span class="text-[11px] font-medium">我的</span>
+</a>
+</nav>
+<!-- Floating Action Button -->
+<button class="fixed bottom-20 right-6 w-14 h-14 bg-gradient-to-br from-primary to-primary-container text-white rounded-full shadow-[0_12px_40px_rgba(0,88,188,0.3)] flex items-center justify-center active:scale-90 transition-transform duration-200 z-40">
+<span class="material-symbols-outlined text-[28px]">add</span>
+</button>
+</body></html>

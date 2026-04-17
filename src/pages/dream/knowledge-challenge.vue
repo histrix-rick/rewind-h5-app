@@ -1,6 +1,19 @@
 <template>
   <view class="knowledge-challenge-page">
-    <view class="challenge-scroll">
+    <!-- Top Navigation Bar -->
+    <view class="top-nav-bar">
+      <view class="nav-left" @click="goBack">
+        <text class="material-icon">arrow_back_ios_new</text>
+        <text class="nav-text">返回</text>
+      </view>
+      <view class="nav-center">
+        <text class="nav-title">知识验证</text>
+      </view>
+      <view class="nav-right"></view>
+    </view>
+
+    <!-- Main Content -->
+    <scroll-view class="challenge-scroll" scroll-y="true">
       <!-- 头部信息 -->
       <view class="header-section">
         <view class="challenge-title">知识验证挑战</view>
@@ -40,7 +53,7 @@
               :class="{ selected: selectedAnswer === option.key }"
               @click="selectOption(option.key)"
             >
-              <text class="option-key">{{ option.key }}.</text>
+              <text class="option-key">{{ option.key }}</text>
               <text class="option-value">{{ option.value }}</text>
             </view>
           </view>
@@ -118,11 +131,11 @@
             重新挑战
           </button>
           <button class="result-btn continue" @click="goToDream">
-            {{ result?.passed ? '进入梦境' : '返回' }}
+            {{ result?.passed ? '继续编辑' : '返回' }}
           </button>
         </view>
       </view>
-    </view>
+    </scroll-view>
   </view>
 </template>
 
@@ -218,6 +231,10 @@ const nextQuestion = () => {
   }
 };
 
+const goBack = () => {
+  uni.navigateBack();
+};
+
 const loadEducationLevel = async () => {
   try {
     const levels = await getActiveEducationLevels();
@@ -281,10 +298,14 @@ const retryChallenge = () => {
 };
 
 const goToDream = () => {
-  // 使用 reLaunch 跳转到梦境列表页（因为是自定义 tabBar）
-  uni.reLaunch({
-    url: '/pages/dream/list'
-  });
+  // 返回到编辑梦境页面
+  if (dreamId.value) {
+    uni.redirectTo({
+      url: `/pages/dream/edit?id=${dreamId.value}`
+    });
+  } else {
+    uni.navigateBack();
+  }
 };
 
 onMounted(async () => {
@@ -307,17 +328,103 @@ onMounted(async () => {
 </script>
 
 <style lang="scss" scoped>
+.material-icon {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 40rpx;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+}
+
 .knowledge-challenge-page {
   min-height: 100vh;
-  background: #fbf9f1;
+  background: #f9f9fe;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  position: relative;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  overflow-x: hidden;
+  box-sizing: border-box;
+}
+
+// Top Navigation Bar
+.top-nav-bar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 100;
+  height: 128rpx;
+  padding: 0 48rpx;
+  padding-top: var(--status-bar-height, 0rpx);
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(40rpx);
+  -webkit-backdrop-filter: blur(40rpx);
+  box-shadow: 0 2rpx 0 rgba(0, 0, 0, 0.05);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  box-sizing: border-box;
+}
+
+.nav-left, .nav-right {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  min-width: 120rpx;
+  transition: transform 0.2s;
+
+  &:active {
+    transform: scale(0.95);
+  }
+}
+
+.nav-left {
+  justify-content: flex-start;
+}
+
+.nav-right {
+  justify-content: flex-end;
+}
+
+.nav-text {
+  font-size: 32rpx;
+  font-weight: 500;
+  color: #0058bc;
+}
+
+.nav-center {
+  flex: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.nav-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #1a1c1f;
+  letter-spacing: -0.02em;
 }
 
 .challenge-scroll {
   flex: 1;
-  padding: 32rpx;
+  padding-top: 176rpx;
+  padding-bottom: 80rpx;
+  padding-left: 32rpx;
+  padding-right: 32rpx;
   overflow-y: auto;
+  box-sizing: border-box;
 }
 
 .header-section {
@@ -327,7 +434,7 @@ onMounted(async () => {
   .challenge-title {
     font-size: 40rpx;
     font-weight: 700;
-    color: #1b1c17;
+    color: #1a1c1f;
     margin-bottom: 16rpx;
   }
 
@@ -338,16 +445,16 @@ onMounted(async () => {
 
     .level-name {
       font-size: 28rpx;
-      color: #9b4500;
+      color: #0058bc;
       font-weight: 600;
-      background: rgba(155, 69, 0, 0.1);
+      background: rgba(0, 88, 188, 0.1);
       padding: 8rpx 20rpx;
-      border-radius: 20rpx;
+      border-radius: 9999px;
     }
 
     .passing-score {
       font-size: 26rpx;
-      color: #9b8a7c;
+      color: #717786;
     }
   }
 }
@@ -361,8 +468,8 @@ onMounted(async () => {
   .loading-spinner {
     width: 60rpx;
     height: 60rpx;
-    border: 4rpx solid #d4cfc2;
-    border-top-color: #9b4500;
+    border: 4rpx solid #e5e7eb;
+    border-top-color: #0058bc;
     border-radius: 50%;
     animation: spin 1s linear infinite;
     margin-bottom: 24rpx;
@@ -370,7 +477,7 @@ onMounted(async () => {
 
   .loading-text {
     font-size: 28rpx;
-    color: #9b8a7c;
+    color: #717786;
   }
 }
 
@@ -384,13 +491,13 @@ onMounted(async () => {
   .progress-bar {
     position: relative;
     height: 12rpx;
-    background: #e5e5e5;
+    background: #e5e7eb;
     border-radius: 6rpx;
     margin-bottom: 48rpx;
 
     .progress-fill {
       height: 100%;
-      background: linear-gradient(90deg, #ff8c42 0%, #91f78e 100%);
+      background: #0058bc;
       border-radius: 6rpx;
       transition: width 0.3s ease;
     }
@@ -400,7 +507,7 @@ onMounted(async () => {
       top: 24rpx;
       right: 0;
       font-size: 24rpx;
-      color: #9b8a7c;
+      color: #717786;
     }
   }
 
@@ -409,6 +516,7 @@ onMounted(async () => {
     border-radius: 32rpx;
     padding: 40rpx;
     margin-bottom: 32rpx;
+    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 
     .question-header {
       display: flex;
@@ -419,13 +527,13 @@ onMounted(async () => {
       .question-num {
         font-size: 28rpx;
         font-weight: 600;
-        color: #9b4500;
+        color: #0058bc;
       }
 
       .question-subject {
         font-size: 24rpx;
-        color: #9b8a7c;
-        background: rgba(155, 138, 124, 0.1);
+        color: #717786;
+        background: rgba(113, 119, 134, 0.1);
         padding: 4rpx 12rpx;
         border-radius: 8rpx;
       }
@@ -433,7 +541,7 @@ onMounted(async () => {
 
     .question-text {
       font-size: 32rpx;
-      color: #1b1c17;
+      color: #1a1c1f;
       line-height: 1.6;
       margin-bottom: 40rpx;
       font-weight: 500;
@@ -449,27 +557,27 @@ onMounted(async () => {
         align-items: flex-start;
         gap: 16rpx;
         padding: 24rpx;
-        background: #fbf9f1;
+        background: #f3f3f8;
         border-radius: 16rpx;
         border: 2rpx solid transparent;
         transition: all 0.2s ease;
 
         &.selected {
-          background: rgba(155, 69, 0, 0.05);
-          border-color: #9b4500;
+          background: rgba(0, 88, 188, 0.05);
+          border-color: #0058bc;
         }
 
         .option-key {
           font-size: 28rpx;
           font-weight: 600;
-          color: #9b4500;
+          color: #0058bc;
           width: 40rpx;
           flex-shrink: 0;
         }
 
         .option-value {
           font-size: 28rpx;
-          color: #1b1c17;
+          color: #1a1c1f;
           line-height: 1.5;
           flex: 1;
         }
@@ -484,14 +592,15 @@ onMounted(async () => {
     .action-btn {
       flex: 1;
       padding: 28rpx;
-      border-radius: 40rpx;
+      border-radius: 9999px;
       font-size: 30rpx;
       font-weight: 600;
       border: none;
+      box-sizing: border-box;
 
       &.prev {
-        background: #f5f5f5;
-        color: #666;
+        background: #F3F3F8;
+        color: #717786;
 
         &[disabled] {
           opacity: 0.5;
@@ -500,11 +609,12 @@ onMounted(async () => {
 
       &.next,
       &.submit {
-        background: linear-gradient(135deg, #ff8c42 0%, #91f78e 100%);
+        background: #0058bc;
         color: #fff;
 
         &[disabled] {
           opacity: 0.5;
+          background: #93C5FD;
         }
       }
 
@@ -523,9 +633,10 @@ onMounted(async () => {
     text-align: center;
     margin-bottom: 32rpx;
     border: 4rpx solid transparent;
+    box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 
     &.passed {
-      border-color: #91f78e;
+      border-color: #0058bc;
     }
 
     .result-icon {
@@ -537,7 +648,7 @@ onMounted(async () => {
     .result-title {
       font-size: 36rpx;
       font-weight: 700;
-      color: #1b1c17;
+      color: #1a1c1f;
       margin-bottom: 32rpx;
     }
 
@@ -547,12 +658,12 @@ onMounted(async () => {
       .score-value {
         font-size: 72rpx;
         font-weight: 700;
-        color: #9b4500;
+        color: #0058bc;
       }
 
       .score-unit {
         font-size: 28rpx;
-        color: #9b8a7c;
+        color: #717786;
       }
     }
 
@@ -564,13 +675,13 @@ onMounted(async () => {
 
       text {
         font-size: 26rpx;
-        color: #9b8a7c;
+        color: #717786;
       }
     }
 
     .result-message {
       font-size: 28rpx;
-      color: #6b6b6b;
+      color: #64748B;
       line-height: 1.5;
     }
   }
@@ -583,6 +694,7 @@ onMounted(async () => {
       border-radius: 24rpx;
       padding: 32rpx;
       margin-bottom: 16rpx;
+      box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
 
       .result-question-header {
         display: flex;
@@ -592,7 +704,7 @@ onMounted(async () => {
 
         .result-question-num {
           font-size: 26rpx;
-          color: #9b8a7c;
+          color: #717786;
         }
 
         .result-question-status {
@@ -600,18 +712,18 @@ onMounted(async () => {
           font-weight: 600;
 
           &.correct {
-            color: #2d8a2a;
+            color: #0058bc;
           }
 
           &:not(.correct) {
-            color: #dd524d;
+            color: #BA1A1A;
           }
         }
       }
 
       .result-question-text {
         font-size: 28rpx;
-        color: #1b1c17;
+        color: #1a1c1f;
         margin-bottom: 20rpx;
         line-height: 1.5;
       }
@@ -624,7 +736,7 @@ onMounted(async () => {
 
         .result-answer-label {
           font-size: 24rpx;
-          color: #9b8a7c;
+          color: #717786;
         }
 
         .result-answer-value {
@@ -632,22 +744,22 @@ onMounted(async () => {
           font-weight: 500;
 
           &.correct {
-            color: #2d8a2a;
+            color: #0058bc;
           }
 
           &.wrong {
-            color: #dd524d;
+            color: #BA1A1A;
           }
         }
       }
 
       .result-explanation {
         font-size: 24rpx;
-        color: #6b6b6b;
+        color: #64748B;
         line-height: 1.5;
         margin-top: 12rpx;
         padding-top: 12rpx;
-        border-top: 1rpx solid #f0eee6;
+        border-top: 1rpx solid #E5E7EB;
       }
     }
   }
@@ -659,18 +771,19 @@ onMounted(async () => {
     .result-btn {
       flex: 1;
       padding: 28rpx;
-      border-radius: 40rpx;
+      border-radius: 9999px;
       font-size: 30rpx;
       font-weight: 600;
       border: none;
+      box-sizing: border-box;
 
       &.retry {
-        background: #f5f5f5;
-        color: #666;
+        background: #F3F3F8;
+        color: #717786;
       }
 
       &.continue {
-        background: linear-gradient(135deg, #ff8c42 0%, #91f78e 100%);
+        background: #0058bc;
         color: #fff;
       }
 

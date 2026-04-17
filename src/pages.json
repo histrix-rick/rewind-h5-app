@@ -4,62 +4,70 @@
 			"path": "pages/login/index",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#fbf9f1"
+				"backgroundColor": "#f9f9fe"
 			}
 		},
 		{
 			"path": "pages/register/index",
 			"style": {
 				"navigationStyle": "custom",
-				"backgroundColor": "#fbf9f1"
+				"backgroundColor": "#f2f2f7"
 			}
 		},
 		{
 			"path": "pages/index/index",
 			"style": {
-				"navigationBarTitleText": "白日梦想家"
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
 			}
 		},
 		{
 			"path": "pages/dream/list",
 			"style": {
-				"navigationBarTitleText": "我的梦境"
+				"navigationStyle": "custom",
+				"backgroundColor": "#f9f9fe"
 			}
 		},
 		{
 			"path": "pages/dream/edit",
 			"style": {
-				"navigationBarTitleText": "编辑梦境"
+				"navigationStyle": "custom",
+				"backgroundColor": "#f9f9fe"
 			}
 		},
 		{
 			"path": "pages/dream/knowledge-challenge",
 			"style": {
-				"navigationBarTitleText": "知识验证"
+				"navigationStyle": "custom",
+				"backgroundColor": "#f9f9fe"
 			}
 		},
 		{
 			"path": "pages/dream/detail",
 			"style": {
-				"navigationBarTitleText": "梦境详情"
+				"navigationStyle": "custom",
+				"backgroundColor": "#f9f9fe"
 			}
 		},
 		{
 			"path": "pages/dream/square",
 			"style": {
-				"navigationBarTitleText": "梦境广场"
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
 			}
 		},
 		{
 			"path": "pages/wallet/index",
 			"style": {
-				"navigationBarTitleText": "我的钱包"
+				"navigationStyle": "custom",
+				"backgroundColor": "#F2F2F7"
 			}
 		},
 		{
 			"path": "pages/mine/index",
 			"style": {
-				"navigationBarTitleText": "我的"
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
 			}
 		},
 		{
@@ -88,6 +96,90 @@
 			"style": {
 				"navigationStyle": "custom",
 				"backgroundColor": "#fbf9f1"
+			}
+		},
+		{
+			"path": "pages/settings/index",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
+			}
+		},
+		{
+			"path": "pages/settings/profile",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#F2F2F7"
+			}
+		},
+		{
+			"path": "pages/settings/identity",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
+			}
+		},
+		{
+			"path": "pages/settings/security",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
+			}
+		},
+		{
+			"path": "pages/customer-service/index",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
+			}
+		},
+		{
+			"path": "pages/customer-service/ai-chat",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
+			}
+		},
+		{
+			"path": "pages/customer-service/submit-ticket",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
+			}
+		},
+		{
+			"path": "pages/customer-service/submit-feedback",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
+			}
+		},
+		{
+			"path": "pages/customer-service/ticket-list",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
+			}
+		},
+		{
+			"path": "pages/customer-service/ticket-detail",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
+			}
+		},
+		{
+			"path": "pages/settings/change-password",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
+			}
+		},
+		{
+			"path": "pages/settings/forgot-password",
+			"style": {
+				"navigationStyle": "custom",
+				"backgroundColor": "#f2f2f7"
 			}
 		}
 	],

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "on-surface-variant": "#414755",
+                        "inverse-on-surface": "#f0f0f5",
+                        "inverse-primary": "#adc6ff",
+                        "error": "#ba1a1a",
+                        "tertiary-fixed": "#ffdbcc",
+                        "surface-container-highest": "#e2e2e7",
+                        "background": "#f9f9fe",
+                        "surface": "#f9f9fe",
+                        "secondary-fixed-dim": "#adc6ff",
+                        "on-primary": "#ffffff",
+                        "on-error": "#ffffff",
+                        "on-background": "#1a1c1f",
+                        "error-container": "#ffdad6",
+                        "on-secondary": "#ffffff",
+                        "on-secondary-fixed": "#001a41",
+                        "primary-fixed": "#d8e2ff",
+                        "on-tertiary-fixed-variant": "#7c2e00",
+                        "surface-container": "#ededf2",
+                        "on-primary-fixed-variant": "#004493",
+                        "surface-bright": "#f9f9fe",
+                        "secondary-fixed": "#d8e2ff",
+                        "surface-tint": "#005bc1",
+                        "on-secondary-container": "#2d4c83",
+                        "tertiary-fixed-dim": "#ffb595",
+                        "surface-container-lowest": "#ffffff",
+                        "on-secondary-fixed-variant": "#26467d",
+                        "on-primary-container": "#fefcff",
+                        "on-error-container": "#93000a",
+                        "secondary": "#405e96",
+                        "tertiary": "#9e3d00",
+                        "primary-fixed-dim": "#adc6ff",
+                        "outline-variant": "#c1c6d7",
+                        "secondary-container": "#a1befd",
+                        "tertiary-container": "#c64f00",
+                        "on-tertiary-fixed": "#351000",
+                        "primary-container": "#0070eb",
+                        "inverse-surface": "#2e3034",
+                        "on-surface": "#1a1c1f",
+                        "surface-container-low": "#f3f3f8",
+                        "on-tertiary-container": "#fffbff",
+                        "surface-dim": "#d9dade",
+                        "primary": "#0058bc",
+                        "on-tertiary": "#ffffff",
+                        "surface-container-high": "#e8e8ed",
+                        "on-primary-fixed": "#001a41",
+                        "surface-variant": "#e2e2e7",
+                        "outline": "#717786"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "1rem",
+                        "lg": "2rem",
+                        "xl": "3rem",
+                        "full": "9999px"
+                    },
+                    "fontFamily": {
+                        "headline": ["Inter"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    }
+                },
+            }
+        }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        body { font-family: 'Inter', sans-serif; background-color: #f9f9fe; }
+        .squircle-lg { border-radius: 2rem; }
+        .squircle-xl { border-radius: 3rem; }
+        .input-well {
+            background-color: rgba(226, 226, 231, 0.4);
+            border: 0.5px solid rgba(193, 198, 215, 0.2);
+            transition: all 0.2s ease;
+        }
+        .input-well:focus-within {
+            background-color: #ffffff;
+            border-color: #0058bc;
+            box-shadow: 0 0 0 1px rgba(0, 88, 188, 0.1);
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-background min-h-screen">
+<!-- TopAppBar -->
+<header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-[0_1px_0_0_rgba(0,0,0,0.05)] flex justify-between items-center h-16 px-6">
+<div class="flex items-center gap-2 active:scale-95 transition-transform duration-200">
+<span class="material-symbols-outlined text-primary">arrow_back_ios_new</span>
+<span class="text-on-surface-variant font-medium">返回</span>
+</div>
+<h1 class="font-headline font-semibold tracking-tight text-[1.5rem] text-on-surface">编辑梦境</h1>
+<div class="flex items-center gap-2 active:scale-95 transition-transform duration-200">
+<span class="text-primary font-bold">保存</span>
+</div>
+</header>
+<!-- Main Content -->
+<main class="pt-24 pb-12 px-6 max-w-2xl mx-auto space-y-8">
+<!-- Section: Basic Info -->
+<section class="space-y-4">
+<div class="bg-surface-container-lowest squircle-lg p-6 space-y-6 shadow-sm">
+<!-- Dream Title -->
+<div class="space-y-2">
+<label class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant ml-2">白日梦标题</label>
+<div class="input-well squircle-lg px-5 py-4">
+<input class="w-full bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-outline" placeholder="给你的梦起一个名字..." type="text" value="深蓝色的飞行之旅"/>
+</div>
+</div>
+<!-- Cover Image -->
+<div class="space-y-2">
+<label class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant ml-2">封面图片</label>
+<div class="relative group cursor-pointer overflow-hidden squircle-lg h-48 bg-surface-container-high border-none">
+<img class="w-full h-full object-cover" data-alt="dreamy abstract landscape with floating blue islands and soft glowing orbs in a twilight sky digital art style" src="https://lh3.googleusercontent.com/aida-public/AB6AXuBJ6k3sXlD7fruNTrZ6Of2NuMIIlMlUvIg3JUh8D_QxKSgayayuEHZif96QXWtgct7xRUU-1eiD2E4aCaanGPVrfjWbkaoQY-iEOhWLp44vTj2ZC5P32qSYYo15eOQLYzHQRnfwZCrwG02E6Z1KHDN0eQ1ERw3YaCOFdMLPEIUWPAk9zWEHjoWCexZu28urhnV-jUlC80Zza4avxbfSjPwryUpgnJMItKoyH1Hl0I7mXsgXDcjBn5m-5Cpm7ugfjJ-lG3PusVbkKQ"/>
+<div class="absolute inset-0 bg-black/20 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+<div class="bg-white/20 backdrop-blur-md rounded-full p-4">
+<span class="material-symbols-outlined text-white text-3xl">photo_camera</span>
+</div>
+</div>
+</div>
+</div>
+<!-- Dream Description -->
+<div class="space-y-2">
+<label class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant ml-2">白日梦描述</label>
+<div class="input-well squircle-lg px-5 py-4">
+<textarea class="w-full bg-transparent border-none focus:ring-0 text-on-surface placeholder:text-outline resize-none" placeholder="描述你的梦境..." rows="4">我梦见自己变成了一只巨大的蓝鲸，不仅能在深海中穿梭，还能拍打着巨大的鳍在云端翱翔。城市在脚下变得像玩具一样小。</textarea>
+</div>
+</div>
+</div>
+</section>
+<!-- Section: Settings -->
+<section class="space-y-4">
+<div class="bg-surface-container-lowest squircle-lg p-6 space-y-6 shadow-sm">
+<!-- Start Time -->
+<div class="flex items-center justify-between">
+<div class="flex items-center gap-3">
+<div class="w-10 h-10 bg-primary/10 rounded-full flex items-center justify-center">
+<span class="material-symbols-outlined text-primary">schedule</span>
+</div>
+<div>
+<p class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant">起始时间</p>
+<p class="font-medium text-on-surface">2023年10月24日 22:30</p>
+</div>
+</div>
+<span class="material-symbols-outlined text-outline">chevron_right</span>
+</div>
+<!-- Identity Settings -->
+<div class="space-y-4">
+<label class="text-[0.75rem] font-bold tracking-[0.05em] uppercase text-on-surface-variant ml-2">身份设定</label>
+<div class="grid grid-cols-2 gap-4">
+<!-- Option 1 -->
+<div class="p-4 rounded-2xl bg-primary/5 border-2 border-primary transition-all duration-200">
+<div class="flex items-center justify-between mb-2">
+<span class="material-symbols-outlined text-primary" data-weight="fill">child_care</span>
+<span class="material-symbols-outlined text-primary text-sm">check_circle</span>
+</div>
+<h4 class="font-bold text-on-surface">儿童</h4>
+<p class="text-xs text-on-surface-variant">3 - 6 岁</p>
+</div>
+<!-- Option 2 -->
+<div class="p-4 rounded-2xl bg-surface-container-low border-2 border-transparent hover:border-outline-variant transition-all duration-200 cursor-pointer">
+<div class="flex items-center justify-between mb-2">
+<span class="material-symbols-outlined text-outline">school</span>
+</div>
+<h4 class="font-bold text-on-surface">小学生</h4>
+<p class="text-xs text-on-surface-variant">7 - 12 岁</p>
+</div>
+</div>
+</div>
+</div>
+</section>
+<!-- Action Buttons -->
+<div class="space-y-4 pt-4">
+<button class="w-full h-14 bg-gradient-to-r from-primary to-primary-container text-white font-bold squircle-lg active:scale-95 transition-all shadow-md">
+                确认更新
+            </button>
+<button class="w-full h-14 bg-error-container/20 text-error font-medium squircle-lg active:scale-95 transition-all flex items-center justify-center gap-2">
+<span class="material-symbols-outlined text-[20px]">delete</span>
+                删除此梦境
+            </button>
+</div>
+</main>
+<!-- Bottom Navigation Spacing -->
+<div class="h-24"></div>
+<!-- BottomNavBar -->
+<nav class="fixed bottom-0 w-full z-50 pb-safe bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl shadow-[0_-1px_0_0_rgba(0,0,0,0.05)] flex justify-around items-center h-20 px-4">
+<div class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors">
+<span class="material-symbols-outlined">auto_awesome</span>
+<span class="font-['Inter'] text-[0.75rem] font-bold tracking-[0.05em] uppercase">Journal</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors">
+<span class="material-symbols-outlined">timeline</span>
+<span class="font-['Inter'] text-[0.75rem] font-bold tracking-[0.05em] uppercase">Timeline</span>
+</div>
+<div class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:text-blue-500 transition-colors">
+<span class="material-symbols-outlined">leaderboard</span>
+<span class="font-['Inter'] text-[0.75rem] font-bold tracking-[0.05em] uppercase">Stats</span>
+</div>
+<div class="flex flex-col items-center justify-center text-blue-600 dark:text-blue-400 active:scale-90 transition-all duration-200">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-['Inter'] text-[0.75rem] font-bold tracking-[0.05em] uppercase">Profile</span>
+</div>
+</nav>
+</body></html>

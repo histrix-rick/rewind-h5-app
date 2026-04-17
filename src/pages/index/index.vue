@@ -1,95 +1,35 @@
 <template>
   <view class="home-container">
-    <!-- 背景装饰 -->
-    <view class="bg-decoration">
-      <view class="bg-circle bg-circle-1"></view>
-      <view class="bg-circle bg-circle-2"></view>
-    </view>
-
-    <scroll-view class="scroll-content" scroll-y>
-      <!-- 头部 -->
-      <view class="header-section">
-        <view class="header-top">
-          <view class="welcome-text">
-            <text class="welcome-title">晚上好</text>
-            <text class="welcome-subtitle" v-if="userStore.userInfo">
-              {{ userStore.userInfo.nickname || userStore.userInfo.username }}
-            </text>
-          </view>
-          <view class="wallet-badge" @click="goToWallet">
-            <text class="badge-icon">💰</text>
-            <text class="badge-text">{{ walletStore.wallet?.balance || 0 }}</text>
-          </view>
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <view class="greeting-wrapper">
+        <h1 class="greeting-text">{{ greeting }} {{ userNickname }}</h1>
+      </view>
+      <view class="avatar-wrapper" @click="goToProfile">
+        <image
+          v-if="userStore.userInfo?.avatarUrl"
+          class="user-avatar"
+          :src="userStore.userInfo.avatarUrl"
+          mode="aspectFill"
+        />
+        <view v-else class="user-avatar-placeholder">
+          <text class="material-icon">person</text>
         </view>
       </view>
+    </header>
 
-      <!-- 快捷入口 -->
-      <view class="quick-section">
-        <view class="quick-card create-card" @click="goToCreate">
-          <view class="card-icon">✨</view>
-          <view class="card-content">
-            <text class="card-title">开启白日梦</text>
-            <text class="card-desc">开启白日梦 +10💰</text>
-          </view>
-          <view class="card-arrow">›</view>
-        </view>
-        <view class="quick-row">
-          <view class="quick-item" @click="goToMyDreams">
-            <text class="item-icon">🌙</text>
-            <text class="item-label">我的梦境</text>
-          </view>
-          <view class="quick-item" @click="goToSquare">
-            <text class="item-icon">🌌</text>
-            <text class="item-label">梦境广场</text>
-          </view>
-          <view class="quick-item" @click="goToWallet">
-            <text class="item-icon">💎</text>
-            <text class="item-label">我的钱包</text>
-          </view>
-        </view>
-      </view>
+    <main class="main-content">
+      <!-- Hero Section with Create Button -->
+      <section class="hero-section">
+        <button class="create-button" @click="goToCreate">
+          <text class="material-icon button-icon">add_circle</text>
+          <text class="button-text">开启白日梦</text>
+        </button>
+      </section>
 
-      <!-- 最近梦境 -->
-      <view class="recent-section">
-        <view class="section-header">
-          <text class="section-title">最近白日梦</text>
-          <text class="section-more" @click="goToMyDreams">查看更多 ›</text>
-        </view>
-
-        <view v-if="recentDreams.length === 0" class="empty-recent">
-          <text class="empty-icon">💤</text>
-          <text class="empty-text">还没有开启白日梦</text>
-          <text class="empty-sub">点击上方按钮开始开启</text>
-        </view>
-
-        <view class="dream-list">
-          <view
-            v-for="dream in recentDreams"
-            :key="dream.id"
-            class="dream-item"
-            @click="goToDetail(dream.id)"
-          >
-            <view v-if="dream.coverUrl" class="dream-cover">
-              <image :src="dream.coverUrl" mode="aspectFill" />
-            </view>
-            <view class="dream-info">
-              <text class="dream-title">{{ dream.title }}</text>
-              <text class="dream-time">{{ formatDate(dream.startDate || dream.createdAt) }}</text>
-            </view>
-            <view class="dream-stats">
-              <text v-if="dream.isPublic" class="public-tag">公开</text>
-              <view class="stat">
-                <text>👁️</text>
-                <text>{{ dream.viewCount }}</text>
-              </view>
-            </view>
-          </view>
-        </view>
-      </view>
-
-      <!-- 数据概览 -->
-      <view class="stats-section">
-        <view class="section-title">数据概览</view>
+      <!-- Stats Section -->
+      <section class="stats-section">
+        <h3 class="section-header">数据概览</h3>
         <view class="stats-grid">
           <view class="stat-card">
             <text class="stat-value">{{ dreamCount }}</text>
@@ -104,31 +44,106 @@
             <text class="stat-label">累计获得</text>
           </view>
         </view>
-      </view>
+      </section>
 
-      <view class="bottom-padding"></view>
-    </scroll-view>
+      <!-- Recent Dreams Section -->
+      <section class="dreams-section" v-if="recentDreams.length > 0">
+        <view class="section-header-wrapper">
+          <h3 class="section-header">最近的梦境</h3>
+          <text class="see-all" @click="goToMyDreams">查看全部</text>
+        </view>
+        <view class="dreams-list">
+          <view
+            v-for="dream in recentDreams"
+            :key="dream.id"
+            class="dream-card"
+            :class="{ draft: dream.status === 0 }"
+            @click="goToDetail(dream.id, dream)"
+          >
+            <view class="dream-cover-wrapper">
+              <image
+                v-if="dream.coverUrl"
+                class="dream-cover"
+                :src="dream.coverUrl"
+                mode="aspectFill"
+              />
+              <view v-else class="dream-cover-placeholder">
+                <text class="material-icon">nightlight</text>
+              </view>
+            </view>
+            <view class="dream-content">
+              <h4 class="dream-title">
+                <text v-if="dream.status === 0" class="draft-badge">[草稿]</text>
+                {{ dream.title }}
+              </h4>
+              <text class="dream-date">{{ formatDate(dream.createdAt) }}</text>
+              <view class="dream-progress">
+                <view class="progress-bar">
+                  <view class="progress-fill" :style="{ width: dream.progress + '%' }"></view>
+                </view>
+                <text class="progress-text">{{ dream.progress }}%</text>
+              </view>
+            </view>
+          </view>
+        </view>
+      </section>
 
-    <!-- 自定义导航栏 -->
+      <!-- Empty State for Recent Dreams -->
+      <section class="dreams-section" v-else>
+        <view class="empty-state">
+          <text class="material-icon empty-icon">cloud_queue</text>
+          <text class="empty-text">还没有梦境</text>
+          <text class="empty-subtext">点击上方按钮开始你的第一个白日梦</text>
+        </view>
+      </section>
+    </main>
+
     <CustomTabBar />
   </view>
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import CustomTabBar from '@/components/CustomTabBar.vue';
 import { useUserStore } from '@/stores/user';
 import { useWalletStore } from '@/stores/wallet';
-import { getMyDaydreams } from '@/api/daydream';
-import type { DaydreamResponse } from '@/types';
+import { getMyActiveDaydreams, getMyDaydreams } from '@/api/daydream';
+import { getUserStats } from '@/api/user';
+import type { DaydreamResponse, UserStatsResponse } from '@/types';
 
 const userStore = useUserStore();
 const walletStore = useWalletStore();
 
-const recentDreams = ref<DaydreamResponse[]>([]);
 const dreamCount = ref(0);
 const publicCount = ref(0);
 const totalEarned = ref(0);
+const recentDreams = ref<DaydreamResponse[]>([]);
+
+const greeting = computed(() => {
+  const hour = new Date().getHours();
+  if (hour < 6) return '凌晨好';
+  if (hour < 12) return '早上好';
+  if (hour < 14) return '中午好';
+  if (hour < 18) return '下午好';
+  if (hour < 22) return '晚上好';
+  return '夜深了';
+});
+
+const userNickname = computed(() => {
+  return userStore.userInfo?.nickname || userStore.userInfo?.username || '';
+});
+
+const formatDate = (dateStr: string): string => {
+  const date = new Date(dateStr);
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+  const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+
+  if (days === 0) return '今天';
+  if (days === 1) return '昨天';
+  if (days < 7) return `${days}天前`;
+  return `${date.getMonth() + 1}月${date.getDate()}日`;
+};
 
 const loadWallet = async () => {
   try {
@@ -139,42 +154,55 @@ const loadWallet = async () => {
   }
 };
 
-const loadMyDreams = async () => {
+const loadUserStats = async () => {
   try {
-    const res = await getMyDaydreams({ page: 0, size: 5 });
-    if (res.content) {
-      recentDreams.value = res.content;
-      dreamCount.value = res.totalElements || res.content.length;
-      publicCount.value = res.content.filter(d => d.isPublic).length;
+    const stats: UserStatsResponse = await getUserStats();
+    if (stats) {
+      dreamCount.value = stats.dreamCount || 0;
+      publicCount.value = stats.publicCount || 0;
     }
   } catch (e) {
     console.error(e);
   }
 };
 
-const formatDate = (dateStr: string) => {
-  const date = new Date(dateStr);
-  return `${date.getMonth() + 1}月${date.getDate()}日`;
+const loadRecentDreams = async () => {
+  try {
+    // 获取活跃梦境
+    const activeDreams = await getMyActiveDaydreams();
+    // 获取草稿梦境
+    const draftDreamsRes = await getMyDaydreams({ status: 0, page: 1, size: 10 });
+    const draftDreams = draftDreamsRes?.content || [];
+
+    // 合并草稿和活跃梦境，草稿在前
+    const allDreams = [...draftDreams, ...(activeDreams || [])];
+    if (allDreams.length > 0) {
+      recentDreams.value = allDreams.slice(0, 3);
+    }
+  } catch (e) {
+    console.error(e);
+  }
 };
 
 const goToCreate = () => {
   uni.navigateTo({ url: '/pages/dream/edit' });
 };
 
+const goToProfile = () => {
+  uni.reLaunch({ url: '/pages/mine/index' });
+};
+
 const goToMyDreams = () => {
   uni.reLaunch({ url: '/pages/dream/list' });
 };
 
-const goToSquare = () => {
-  uni.reLaunch({ url: '/pages/dream/square' });
-};
-
-const goToWallet = () => {
-  uni.navigateTo({ url: '/pages/wallet/index' });
-};
-
-const goToDetail = (id: string) => {
-  uni.navigateTo({ url: `/pages/dream/detail?id=${id}` });
+const goToDetail = (id: string, dream: any) => {
+  // 如果是草稿状态，跳转到编辑页面
+  if (dream.status === 0) {
+    uni.navigateTo({ url: `/pages/dream/edit?id=${id}` });
+  } else {
+    uni.navigateTo({ url: `/pages/dream/detail?id=${id}` });
+  }
 };
 
 onMounted(() => {
@@ -183,332 +211,348 @@ onMounted(() => {
     return;
   }
   loadWallet();
-  loadMyDreams();
+  loadUserStats();
+  loadRecentDreams();
 });
 </script>
 
 <style lang="scss" scoped>
 .home-container {
   min-height: 100vh;
-  background-color: #fbf9f1;
-  position: relative;
-  overflow: hidden;
-  padding-bottom: 120rpx;
-  box-sizing: border-box;
+  background-color: #F2F2F7;
+  padding-bottom: 80px;
 }
 
-.bg-decoration {
+.material-icon {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 48rpx;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+// Top Navigation Bar
+.top-nav {
   position: fixed;
   top: 0;
-  left: 0;
-  right: 0;
-  bottom: 0;
-  pointer-events: none;
-  z-index: 0;
-
-  .bg-circle-1 {
-    position: absolute;
-    top: -200rpx;
-    right: -100rpx;
-    width: 400rpx;
-    height: 400rpx;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(255, 140, 66, 0.3) 0%, rgba(145, 247, 142, 0.2) 100%);
-    filter: blur(60rpx);
-  }
-
-  .bg-circle-2 {
-    position: absolute;
-    bottom: -150rpx;
-    left: -150rpx;
-    width: 500rpx;
-    height: 500rpx;
-    border-radius: 50%;
-    background: linear-gradient(135deg, rgba(145, 247, 142, 0.25) 0%, rgba(255, 140, 66, 0.2) 100%);
-    filter: blur(80rpx);
-  }
-}
-
-.scroll-content {
-  height: 100vh;
-  position: relative;
-  z-index: 1;
+  width: 100%;
+  z-index: 50;
+  background: rgba(255, 255, 255, 0.8);
+  backdrop-filter: blur(30rpx);
+  -webkit-backdrop-filter: blur(30rpx);
+  border-bottom: 1px solid rgba(44, 44, 46, 0.15);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 32rpx;
+  height: 128rpx;
   box-sizing: border-box;
 }
 
-.header-section {
-  padding: 60rpx 32rpx 32rpx;
-
-  .header-top {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-
-    .welcome-text {
-      display: flex;
-      flex-direction: column;
-      gap: 8rpx;
-
-      .welcome-title {
-        font-size: 40rpx;
-        font-weight: 800;
-        color: #1b1c17;
-      }
-
-      .welcome-subtitle {
-        font-size: 28rpx;
-        color: #9b4500;
-        font-weight: 600;
-      }
-    }
-
-    .wallet-badge {
-      display: flex;
-      align-items: center;
-      gap: 8rpx;
-      padding: 16rpx 24rpx;
-      background: #fff;
-      border-radius: 40rpx;
-      box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.06);
-
-      .badge-icon {
-        font-size: 28rpx;
-      }
-
-      .badge-text {
-        font-size: 26rpx;
-        font-weight: 700;
-        color: #9b4500;
-      }
-    }
-  }
+.greeting-wrapper {
+  flex: 1;
 }
 
-.quick-section {
-  padding: 0 32rpx 40rpx;
-
-  .create-card {
-    background: linear-gradient(135deg, #ff8c42 0%, #91f78e 100%);
-    border-radius: 32rpx;
-    padding: 32rpx;
-    display: flex;
-    align-items: center;
-    gap: 24rpx;
-    margin-bottom: 24rpx;
-
-    .card-icon {
-      font-size: 48rpx;
-    }
-
-    .card-content {
-      flex: 1;
-      display: flex;
-      flex-direction: column;
-      gap: 4rpx;
-
-      .card-title {
-        font-size: 32rpx;
-        font-weight: 700;
-        color: #fff;
-      }
-
-      .card-desc {
-        font-size: 24rpx;
-        color: rgba(255, 255, 255, 0.9);
-      }
-    }
-
-    .card-arrow {
-      font-size: 40rpx;
-      color: rgba(255, 255, 255, 0.7);
-    }
-  }
-
-  .quick-row {
-    display: flex;
-    gap: 16rpx;
-
-    .quick-item {
-      flex: 1;
-      background: #fff;
-      border-radius: 24rpx;
-      padding: 32rpx 16rpx;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 12rpx;
-
-      .item-icon {
-        font-size: 40rpx;
-      }
-
-      .item-label {
-        font-size: 24rpx;
-        color: #564338;
-        font-weight: 500;
-      }
-    }
-  }
+.greeting-text {
+  font-size: 36rpx;
+  font-weight: 600;
+  color: #1a1c1f;
+  margin: 0;
 }
 
-.recent-section {
-  padding: 0 32rpx 40rpx;
-
-  .section-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 24rpx;
-
-    .section-title {
-      font-size: 32rpx;
-      font-weight: 700;
-      color: #1b1c17;
-    }
-
-    .section-more {
-      font-size: 26rpx;
-      color: #9b4500;
-    }
-  }
-
-  .empty-recent {
-    padding: 80rpx 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 12rpx;
-    background: #fff;
-    border-radius: 32rpx;
-
-    .empty-icon {
-      font-size: 80rpx;
-    }
-
-    .empty-text {
-      font-size: 28rpx;
-      color: #564338;
-    }
-
-    .empty-sub {
-      font-size: 24rpx;
-      color: #9b8a7c;
-    }
-  }
-
-  .dream-list {
-    display: flex;
-    flex-direction: column;
-    gap: 16rpx;
-
-    .dream-item {
-      background: #fff;
-      border-radius: 24rpx;
-      padding: 24rpx;
-      display: flex;
-      align-items: center;
-      gap: 20rpx;
-
-      .dream-cover {
-        width: 120rpx;
-        height: 120rpx;
-        border-radius: 16rpx;
-        overflow: hidden;
-        flex-shrink: 0;
-
-        image {
-          width: 100%;
-          height: 100%;
-        }
-      }
-
-      .dream-info {
-        flex: 1;
-        display: flex;
-        flex-direction: column;
-        gap: 8rpx;
-        overflow: hidden;
-
-        .dream-title {
-          font-size: 28rpx;
-          font-weight: 600;
-          color: #1b1c17;
-          overflow: hidden;
-          text-overflow: ellipsis;
-          white-space: nowrap;
-        }
-
-        .dream-time {
-          font-size: 24rpx;
-          color: #9b8a7c;
-        }
-      }
-
-      .dream-stats {
-        display: flex;
-        flex-direction: column;
-        align-items: flex-end;
-        gap: 8rpx;
-
-        .public-tag {
-          padding: 4rpx 12rpx;
-          background: rgba(145, 247, 142, 0.2);
-          color: #2d8a2a;
-          border-radius: 12rpx;
-          font-size: 20rpx;
-        }
-
-        .stat {
-          display: flex;
-          align-items: center;
-          gap: 4rpx;
-          font-size: 22rpx;
-          color: #9b8a7c;
-        }
-      }
-    }
-  }
+.avatar-wrapper {
+  width: 72rpx;
+  height: 72rpx;
+  border-radius: 50%;
+  overflow: hidden;
+  transition: transform 0.2s;
 }
 
+.avatar-wrapper:active {
+  transform: scale(0.95);
+}
+
+.user-avatar {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.user-avatar-placeholder {
+  width: 100%;
+  height: 100%;
+  background: #E2E2E7;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.user-avatar-placeholder .material-icon {
+  color: #717786;
+  font-size: 40rpx;
+}
+
+.main-content {
+  max-width: 750rpx;
+  margin: 0 auto;
+  padding: 192rpx 32rpx 0;
+  display: flex;
+  flex-direction: column;
+  gap: 48rpx;
+}
+
+// Hero Section
+.hero-section {
+  position: relative;
+}
+
+.create-button {
+  width: 100%;
+  background: linear-gradient(135deg, #0058bc 0%, #0070eb 100%);
+  color: #ffffff;
+  padding: 40rpx 0;
+  border-radius: 9999px;
+  border: none;
+  font-size: 36rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16rpx;
+  box-shadow: 0 16rpx 48rpx rgba(0, 88, 188, 0.25);
+  transition: all 0.3s;
+}
+
+.create-button:active {
+  transform: scale(0.98);
+  box-shadow: 0 8rpx 24rpx rgba(0, 88, 188, 0.3);
+}
+
+.button-icon {
+  font-size: 48rpx;
+  font-variation-settings: 'FILL' 1;
+}
+
+.button-text {
+  font-size: 36rpx;
+  font-weight: 600;
+}
+
+// Stats Section
 .stats-section {
-  padding: 0 32rpx;
-
-  .section-title {
-    font-size: 32rpx;
-    font-weight: 700;
-    color: #1b1c17;
-    margin-bottom: 24rpx;
-  }
-
-  .stats-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 16rpx;
-
-    .stat-card {
-      background: #fff;
-      border-radius: 24rpx;
-      padding: 32rpx 16rpx;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 8rpx;
-
-      .stat-value {
-        font-size: 36rpx;
-        font-weight: 800;
-        color: #9b4500;
-      }
-
-      .stat-label {
-        font-size: 22rpx;
-        color: #9b8a7c;
-      }
-    }
-  }
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
 }
 
-.bottom-padding {
-  height: 160rpx;
+.section-header {
+  font-size: 28rpx;
+  font-weight: 700;
+  color: #414755;
+  margin: 0;
+}
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24rpx;
+}
+
+.stat-card {
+  background: #ffffff;
+  border-radius: 32rpx;
+  padding: 32rpx 16rpx;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8rpx;
+  text-align: center;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+}
+
+.stat-value {
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #1a1c1f;
+}
+
+.stat-label {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #414755;
+}
+
+// Recent Dreams Section
+.dreams-section {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.section-header-wrapper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.see-all {
+  font-size: 24rpx;
+  font-weight: 500;
+  color: #007AFF;
+}
+
+.dreams-list {
+  display: flex;
+  flex-direction: column;
+  gap: 24rpx;
+}
+
+.dream-card {
+  background: #ffffff;
+  border-radius: 24rpx;
+  padding: 24rpx;
+  display: flex;
+  gap: 24rpx;
+  box-shadow: 0 4rpx 16rpx rgba(0, 0, 0, 0.02);
+  transition: all 0.2s;
+}
+
+.dream-card:active {
+  transform: scale(0.98);
+  background: #F8F8F8;
+}
+
+.dream-card.draft {
+  background: linear-gradient(135deg, #FFF8E1 0%, #FFECB3 100%);
+  border: 2rpx solid #FFC107;
+}
+
+.dream-cover-wrapper {
+  width: 144rpx;
+  height: 144rpx;
+  border-radius: 20rpx;
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.dream-cover {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.dream-cover-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #E2E2E7 0%, #F3F3F8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.dream-cover-placeholder .material-icon {
+  font-size: 56rpx;
+  color: #717786;
+}
+
+.dream-content {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+  min-width: 0;
+}
+
+.dream-title {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #1a1c1f;
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.draft-badge {
+  font-size: 20rpx;
+  font-weight: 700;
+  color: #E65100;
+  background: rgba(255, 193, 7, 0.3);
+  padding: 4rpx 12rpx;
+  border-radius: 8rpx;
+  flex-shrink: 0;
+}
+
+.dream-date {
+  font-size: 24rpx;
+  color: #717786;
+}
+
+.dream-progress {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+  margin-top: auto;
+}
+
+.progress-bar {
+  flex: 1;
+  height: 8rpx;
+  background: #E2E2E7;
+  border-radius: 9999px;
+  overflow: hidden;
+}
+
+.progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #0058bc 0%, #0070eb 100%);
+  border-radius: 9999px;
+  transition: width 0.5s ease;
+}
+
+.progress-text {
+  font-size: 20rpx;
+  font-weight: 600;
+  color: #414755;
+  min-width: 60rpx;
+  text-align: right;
+}
+
+// Empty State
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 80rpx 0;
+  gap: 16rpx;
+}
+
+.empty-icon {
+  font-size: 96rpx;
+  color: #C1C6D7;
+  margin-bottom: 16rpx;
+}
+
+.empty-text {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #414755;
+}
+
+.empty-subtext {
+  font-size: 24rpx;
+  color: #717786;
 }
 </style>

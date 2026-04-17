@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+
+<html lang="zh-CN"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container": "#ededf2",
+                    "error": "#ba1a1a",
+                    "on-surface-variant": "#414755",
+                    "on-primary-fixed-variant": "#004493",
+                    "tertiary": "#9e3d00",
+                    "inverse-on-surface": "#f0f0f5",
+                    "background": "#f9f9fe",
+                    "primary-fixed-dim": "#adc6ff",
+                    "on-surface": "#1a1c1f",
+                    "on-secondary": "#ffffff",
+                    "on-error-container": "#93000a",
+                    "surface-bright": "#f9f9fe",
+                    "on-secondary-fixed-variant": "#26467d",
+                    "surface-container-high": "#e8e8ed",
+                    "inverse-surface": "#2e3034",
+                    "secondary-fixed-dim": "#adc6ff",
+                    "on-tertiary-fixed-variant": "#7c2e00",
+                    "on-background": "#1a1c1f",
+                    "on-primary-container": "#fefcff",
+                    "surface-tint": "#005bc1",
+                    "surface-container-low": "#f3f3f8",
+                    "outline": "#717786",
+                    "on-tertiary-container": "#fffbff",
+                    "inverse-primary": "#adc6ff",
+                    "surface-container-lowest": "#ffffff",
+                    "on-secondary-fixed": "#001a41",
+                    "on-error": "#ffffff",
+                    "surface-variant": "#e2e2e7",
+                    "tertiary-fixed-dim": "#ffb595",
+                    "surface": "#f9f9fe",
+                    "secondary-container": "#a1befd",
+                    "on-tertiary": "#ffffff",
+                    "on-tertiary-fixed": "#351000",
+                    "on-secondary-container": "#2d4c83",
+                    "tertiary-fixed": "#ffdbcc",
+                    "secondary-fixed": "#d8e2ff",
+                    "error-container": "#ffdad6",
+                    "secondary": "#405e96",
+                    "outline-variant": "#c1c6d7",
+                    "surface-container-highest": "#e2e2e7",
+                    "on-primary": "#ffffff",
+                    "on-primary-fixed": "#001a41",
+                    "primary-container": "#0070eb",
+                    "primary": "#0058bc",
+                    "tertiary-container": "#c64f00",
+                    "primary-fixed": "#d8e2ff",
+                    "surface-dim": "#d9dade"
+            },
+            "borderRadius": {
+                    "DEFAULT": "1rem",
+                    "lg": "2rem",
+                    "xl": "3rem",
+                    "full": "9999px"
+            },
+            "fontFamily": {
+                    "headline": ["Inter"],
+                    "body": ["Inter"],
+                    "label": ["Inter"]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        body {
+            background-color: #F2F2F7;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        /* Squircle logic for 24px radius */
+        .squircle-card {
+            border-radius: 1.5rem; /* 24px */
+        }
+        .ios-list-item:last-child .divider {
+            display: none;
+        }
+    </style>
+<style>
+    body {
+      min-height: max(884px, 100dvh);
+    }
+  </style>
+  </head>
+<body class="text-on-surface">
+<!-- Top Navigation Bar -->
+<header class="fixed top-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-b border-slate-200/50 flex items-center justify-between px-4 h-16">
+<button class="text-blue-600 active:scale-95 duration-200 flex items-center">
+<span class="material-symbols-outlined">arrow_back_ios</span>
+</button>
+<h1 class="font-['Inter'] font-semibold text-lg tracking-tight">个人中心</h1>
+<button class="text-blue-600 active:scale-95 duration-200 flex items-center">
+<span class="material-symbols-outlined">settings</span>
+</button>
+</header>
+<main class="pt-24 pb-32 px-5 max-w-md mx-auto space-y-6">
+<!-- Profile Hero Section -->
+<section class="flex flex-col items-center text-center space-y-4">
+<div class="relative">
+<img alt="User Profile" class="w-24 h-24 rounded-full object-cover border-4 border-white shadow-sm" data-alt="Close-up portrait of a young man with a friendly expression in soft cinematic studio lighting" src="https://lh3.googleusercontent.com/aida-public/AB6AXuDigyBkKhLi4yZzWY9hRpAvQErfhNrbWqsDofOIqMb4QboO-9maM4bfxJv0xZT_VMf2k5hTcI4VsGibHRqDDuto5vEA-NSSP3mPvLpMF0Oj4oFvUU70zsGucbKahCzwOlJd6pwVFHYfzXtirEW2W61erAAn5l3xJ8wJRmCIl1x-AFU9cnh_i2E6lRj6bcCPeBJLx7cf8EUdGf39DVvpIntY8YS1o9tAHkfN-k6mVRIsif1bS27XH_ybncLXgZrZFeolNTsu13MW7Q"/>
+<div class="absolute bottom-0 right-0 bg-primary p-1.5 rounded-full border-2 border-white">
+<span class="material-symbols-outlined text-white text-xs" style="font-variation-settings: 'FILL' 1;">verified</span>
+</div>
+</div>
+<div>
+<h2 class="text-2xl font-bold tracking-tight">云端梦想家</h2>
+<p class="text-on-surface-variant text-sm mt-1">ID: 88291044</p>
+</div>
+</section>
+<!-- Wallet Card -->
+<section class="squircle-card bg-surface-container-lowest p-6 shadow-sm flex items-center justify-between">
+<div class="flex items-center space-x-4">
+<div class="w-12 h-12 rounded-full bg-secondary-fixed flex items-center justify-center text-primary">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">account_balance_wallet</span>
+</div>
+<div>
+<p class="text-on-surface-variant text-xs font-bold uppercase tracking-wider">我的钱包</p>
+<p class="text-xl font-bold">191 梦想币</p>
+</div>
+</div>
+</section>
+<!-- Statistics Grid (Bento Style) -->
+<section class="grid grid-cols-2 gap-4">
+<div class="squircle-card bg-surface-container-lowest p-5 shadow-sm flex flex-col justify-between aspect-square">
+<span class="material-symbols-outlined text-primary text-3xl">auto_awesome</span>
+<div>
+<p class="text-2xl font-bold">42</p>
+<p class="text-on-surface-variant text-xs font-bold uppercase tracking-tighter">梦境总数</p>
+</div>
+</div>
+<div class="squircle-card bg-surface-container-lowest p-5 shadow-sm flex flex-col justify-between aspect-square">
+<span class="material-symbols-outlined text-secondary text-3xl">public</span>
+<div>
+<p class="text-2xl font-bold">12</p>
+<p class="text-on-surface-variant text-xs font-bold uppercase tracking-tighter">公开数</p>
+</div>
+</div>
+<div class="squircle-card bg-surface-container-lowest p-5 shadow-sm flex flex-col justify-between aspect-square">
+<span class="material-symbols-outlined text-tertiary text-3xl">visibility</span>
+<div>
+<p class="text-2xl font-bold">1.2k</p>
+<p class="text-on-surface-variant text-xs font-bold uppercase tracking-tighter">累计浏览</p>
+</div>
+</div>
+<div class="squircle-card bg-surface-container-lowest p-5 shadow-sm flex flex-col justify-between aspect-square">
+<span class="material-symbols-outlined text-error text-3xl">favorite</span>
+<div>
+<p class="text-2xl font-bold">856</p>
+<p class="text-on-surface-variant text-xs font-bold uppercase tracking-tighter">累计获赞</p>
+</div>
+</div>
+</section>
+<!-- Settings List (iOS Style) -->
+<section class="squircle-card bg-surface-container-lowest overflow-hidden shadow-sm">
+<div class="ios-list-item active:bg-surface-container-low transition-colors duration-200">
+<div class="flex items-center px-5 py-4">
+<span class="material-symbols-outlined text-blue-500 mr-4">notifications</span>
+<span class="flex-grow font-medium">消息通知</span>
+<span class="material-symbols-outlined text-outline-variant text-sm">arrow_forward_ios</span>
+</div>
+<div class="divider h-[0.5px] bg-outline-variant/30 ml-14"></div>
+</div>
+<div class="ios-list-item active:bg-surface-container-low transition-colors duration-200">
+<div class="flex items-center px-5 py-4">
+<span class="material-symbols-outlined text-pink-500 mr-4">person_add</span>
+<span class="flex-grow font-medium">我的关注</span>
+<span class="material-symbols-outlined text-outline-variant text-sm">arrow_forward_ios</span>
+</div>
+<div class="divider h-[0.5px] bg-outline-variant/30 ml-14"></div>
+</div>
+<div class="ios-list-item active:bg-surface-container-low transition-colors duration-200">
+<div class="flex items-center px-5 py-4">
+<span class="material-symbols-outlined text-indigo-500 mr-4">cloud</span>
+<span class="flex-grow font-medium">我的梦境</span>
+<span class="material-symbols-outlined text-outline-variant text-sm">arrow_forward_ios</span>
+</div>
+<div class="divider h-[0.5px] bg-outline-variant/30 ml-14"></div>
+</div>
+<div class="ios-list-item active:bg-surface-container-low transition-colors duration-200">
+<div class="flex items-center px-5 py-4">
+<span class="material-symbols-outlined text-slate-500 mr-4">person</span>
+<span class="flex-grow font-medium">个人设置</span>
+<span class="material-symbols-outlined text-outline-variant text-sm">arrow_forward_ios</span>
+</div>
+<div class="divider h-[0.5px] bg-outline-variant/30 ml-14"></div>
+</div>
+<div class="ios-list-item active:bg-surface-container-low transition-colors duration-200">
+<div class="flex items-center px-5 py-4">
+<span class="material-symbols-outlined text-orange-500 mr-4">info</span>
+<span class="flex-grow font-medium">关于我们</span>
+<span class="material-symbols-outlined text-outline-variant text-sm">arrow_forward_ios</span>
+</div>
+</div>
+</section>
+<!-- Sign Out Button -->
+<button class="w-full squircle-card bg-surface-container-lowest text-error font-semibold py-4 shadow-sm active:scale-[0.98] transition-transform duration-200">
+            退出登录
+        </button>
+</main>
+<!-- Bottom Navigation Bar -->
+<nav class="fixed bottom-0 w-full z-50 bg-white/80 dark:bg-slate-900/80 backdrop-blur-xl border-t border-slate-200/50 flex justify-around items-center h-20 pb-safe px-6">
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:bg-slate-100/50 active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+<span class="font-['Inter'] text-[10px] font-bold uppercase tracking-widest mt-1">首页</span>
+</a>
+<a class="flex flex-col items-center justify-center text-slate-400 dark:text-slate-500 hover:bg-slate-100/50 active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="explore">explore</span>
+<span class="font-['Inter'] text-[10px] font-bold uppercase tracking-widest mt-1">广场</span>
+</a>
+<a class="flex flex-col items-center justify-center text-blue-600 dark:text-blue-400 font-bold active:scale-90 transition-transform duration-200" href="#">
+<span class="material-symbols-outlined" data-icon="person" style="font-variation-settings: 'FILL' 1;">person</span>
+<span class="font-['Inter'] text-[10px] font-bold uppercase tracking-widest mt-1">我的</span>
+</a>
+</nav>
+</body></html>

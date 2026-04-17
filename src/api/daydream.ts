@@ -16,7 +16,8 @@ import type {
   UserAttribute,
   PageResponse,
   DreamContextRequest,
-  DreamRelationshipRequest
+  DreamRelationshipRequest,
+  LikeStatusResponse
 } from '@/types';
 
 // ==========================================
@@ -41,6 +42,22 @@ export interface CreateDaydreamFullRequest {
 
 export const createDaydreamFull = (data: CreateDaydreamFullRequest) => {
   return post<DaydreamResponse>('/api/daydreams/full', data);
+};
+
+// 暂存白日梦（草稿）
+export interface SaveDraftRequest {
+  id?: string;
+  title: string;
+  description?: string;
+  coverUrl?: string;
+  startDate?: string;
+  privacy?: number;
+  context?: DreamContextRequest;
+  relationships?: DreamRelationshipRequest[];
+}
+
+export const saveDaydreamDraft = (data: SaveDraftRequest) => {
+  return post<DaydreamResponse>('/api/daydreams/draft', data);
 };
 
 // 更新白日梦
@@ -108,6 +125,11 @@ export const unlikeDaydream = (id: string) => {
   return post<void>(`/api/daydreams/${id}/unlike`);
 };
 
+// 切换点赞状态
+export const toggleLike = (id: string) => {
+  return post<LikeStatusResponse>(`/api/daydreams/${id}/toggle-like`);
+};
+
 // 分享白日梦
 export const shareDaydream = (id: string) => {
   return post<void>(`/api/daydreams/${id}/share`);
@@ -131,6 +153,11 @@ export const getPublicDreams = (params?: { page?: number; size?: number }) => {
 // 搜索公开白日梦
 export const searchPublicDreams = (keyword: string, params?: { page?: number; size?: number }) => {
   return get<PageResponse<DaydreamResponse>>('/api/daydreams/search', { keyword, ...params });
+};
+
+// 获取精选梦境（按点赞数排序）
+export const getFeaturedDaydreams = (params?: { page?: number; size?: number }) => {
+  return get<PageResponse<DaydreamResponse>>('/api/daydreams/featured', params);
 };
 
 // 获取白日梦进度

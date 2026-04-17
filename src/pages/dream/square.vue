@@ -1,61 +1,69 @@
 <template>
   <view class="square-page">
-    <!-- 搜索栏 -->
-    <view class="search-section">
-      <view class="search-box" @click="showSearch = true">
-        <text class="search-icon">🔍</text>
-        <text class="search-placeholder">搜索梦境...</text>
-      </view>
-    </view>
-
-    <!-- 梦境列表 -->
-    <scroll-view class="dream-scroll" scroll-y @scrolltolower="loadMore" refresher-enabled @refresherrefresh="onRefresh">
-      <view v-if="dreamList.length === 0 && !loading" class="empty-state">
-        <text class="empty-icon">🌌</text>
-        <text class="empty-text">梦境广场还没有内容</text>
-        <text class="empty-subtext">快来记录第一个梦境吧</text>
-      </view>
-
-      <view class="dream-list">
-        <view
-          v-for="dream in dreamList"
-          :key="dream.id"
-          class="dream-card"
-          @click="goToDetail(dream.id)"
-        >
-          <view v-if="dream.coverUrl" class="dream-cover">
-            <image :src="dream.coverUrl" mode="aspectFill" />
+    <main class="main-content">
+      <!-- Search Section -->
+      <view class="search-section">
+        <view class="search-box">
+          <view class="search-icon-wrapper">
+            <text class="material-icon">search</text>
           </view>
-          <view class="dream-content">
-            <view class="dream-title">{{ dream.title }}</view>
-            <view class="dream-preview" v-if="dream.description">
-              {{ dream.description.length > 80 ? dream.description.substring(0, 80) + '...' : dream.description }}
-            </view>
+          <input
+            class="search-input"
+            v-model="searchKeyword"
+            placeholder="搜索梦境..."
+            type="text"
+            @confirm="onSearch"
+          />
+        </view>
+      </view>
 
-            <!-- 作者信息 -->
-            <view v-if="dream.author" class="author-section" @click.stop="goToUserProfile(dream.author.id)">
-              <view class="author-avatar">
-                <image v-if="dream.author.avatarUrl" :src="dream.author.avatarUrl" mode="aspectFill" />
-                <text v-else class="avatar-placeholder">{{ dream.author.nickname.charAt(0) }}</text>
-              </view>
-              <view class="author-info">
-                <text class="author-name">{{ dream.author.nickname }}</text>
+      <!-- Feed List -->
+      <view class="feed-section">
+        <view class="feed-list">
+          <view
+            v-for="dream in dreamList"
+            :key="dream.id"
+            class="feed-card"
+            @click="goToDetail(dream.id)"
+          >
+            <view class="feed-image-wrapper">
+              <image
+                v-if="dream.coverUrl"
+                class="feed-image"
+                :src="dream.coverUrl"
+                mode="aspectFill"
+              />
+              <view v-else class="feed-image-placeholder">
+                <text class="material-icon">nightlight</text>
               </view>
             </view>
-
-            <view class="dream-footer">
-              <view class="dream-date">
-                <text class="date-icon">📅</text>
-                <text>{{ formatDate(dream.createdAt) }}</text>
+            <view class="feed-content">
+              <view class="feed-header">
+                <view class="author-info" @click.stop="goToUserProfile(dream.author?.id)">
+                  <image
+                    v-if="dream.author?.avatarUrl"
+                    class="author-avatar"
+                    :src="dream.author.avatarUrl"
+                    mode="aspectFill"
+                  />
+                  <view v-else class="author-avatar-placeholder"></view>
+                  <text class="author-name">{{ dream.author?.nickname || '匿名用户' }}</text>
+                </view>
+                <text class="feed-time">{{ formatTime(dream.authorUpdatedAt || dream.updatedAt) }}</text>
               </view>
-              <view class="dream-stats">
-                <view class="stat-item">
-                  <text class="stat-icon">👁️</text>
-                  <text>{{ dream.viewCount }}</text>
+              <h3 class="feed-title">{{ dream.title }}</h3>
+              <view class="feed-footer">
+                <view class="stat-item" @click.stop="handleLike(dream, $event)">
+                  <text class="material-icon" :class="{ 'icon-filled': dream.isLiked }">favorite</text>
+                  <text class="stat-text">{{ formatNumber(dream.likeCount) }}</text>
                 </view>
                 <view class="stat-item">
-                  <text class="stat-icon">❤️</text>
-                  <text>{{ dream.likeCount }}</text>
+                  <text class="material-icon">visibility</text>
+                  <text class="stat-text">{{ formatNumber(dream.viewCount || 0) }}</text>
+                </view>
+                <view class="stat-item">
+                  <text class="material-icon">chat_bubble</text>
+                  <text class="stat-text">{{ formatNumber(dream.commentCount || 0) }}</text>
                 </view>
               </view>
             </view>
@@ -68,9 +76,16 @@
       </view>
 
       <view class="bottom-padding"></view>
-    </scroll-view>
+    </main>
 
-    <!-- 自定义导航栏 -->
+    <!-- Floating Action Button -->
+    <view class="fab-wrapper">
+      <button class="fab-button" @click="goToCreate">
+        <text class="material-icon">add</text>
+      </button>
+    </view>
+
+    <!-- Bottom Navigation Bar -->
     <CustomTabBar />
   </view>
 </template>
@@ -78,15 +93,41 @@
 <script setup lang="ts">
 import { ref, onMounted } from 'vue';
 import CustomTabBar from '@/components/CustomTabBar.vue';
-import { getPublicDreams, searchPublicDreams } from '@/api/daydream';
+import { getPublicDreams, searchPublicDreams, toggleLike } from '@/api/daydream';
 import type { DaydreamResponse } from '@/types';
 
-const showSearch = ref(false);
 const searchKeyword = ref('');
 const dreamList = ref<DaydreamResponse[]>([]);
 const loading = ref(false);
 const page = ref(0);
 const hasMore = ref(true);
+
+const formatNumber = (num: number): string => {
+  if (num >= 1000) {
+    return (num / 1000).toFixed(1) + 'k';
+  }
+  return num.toString();
+};
+
+const formatTime = (timeStr: string): string => {
+  const date = new Date(timeStr);
+  const now = new Date();
+  const diff = now.getTime() - date.getTime();
+
+  if (diff < 60000) {
+    return '刚刚';
+  }
+  if (diff < 3600000) {
+    return Math.floor(diff / 60000) + '分钟前';
+  }
+  if (diff < 86400000) {
+    return Math.floor(diff / 3600000) + '小时前';
+  }
+  if (diff < 604800000) {
+    return Math.floor(diff / 86400000) + '天前';
+  }
+  return `${date.getMonth() + 1}月${date.getDate()}日`;
+};
 
 const loadDreams = async (reset = false) => {
   if (reset) {
@@ -112,7 +153,11 @@ const loadDreams = async (reset = false) => {
       });
     }
     if (res.content) {
-      dreamList.value = [...dreamList.value, ...res.content];
+      if (reset) {
+        dreamList.value = res.content;
+      } else {
+        dreamList.value = [...dreamList.value, ...res.content];
+      }
       hasMore.value = res.content.length === 20;
       page.value++;
     }
@@ -121,6 +166,23 @@ const loadDreams = async (reset = false) => {
   } finally {
     loading.value = false;
   }
+};
+
+const handleLike = async (dream: DaydreamResponse, event: any) => {
+  event.stopPropagation();
+  try {
+    const res = await toggleLike(dream.id);
+    if (res) {
+      dream.isLiked = res.liked;
+      dream.likeCount = Number(res.likeCount);
+    }
+  } catch (e) {
+    console.error(e);
+  }
+};
+
+const onSearch = () => {
+  loadDreams(true);
 };
 
 const onRefresh = () => {
@@ -137,13 +199,14 @@ const goToDetail = (id: string) => {
   uni.navigateTo({ url: `/pages/dream/detail?id=${id}` });
 };
 
-const goToUserProfile = (userId: string) => {
-  uni.navigateTo({ url: `/pages/user/profile?id=${userId}` });
+const goToUserProfile = (userId?: string) => {
+  if (userId) {
+    uni.navigateTo({ url: `/pages/user/profile?id=${userId}` });
+  }
 };
 
-const formatDate = (dateStr: string) => {
-  const date = new Date(dateStr);
-  return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
+const goToCreate = () => {
+  uni.navigateTo({ url: '/pages/dream/edit' });
 };
 
 onMounted(() => {
@@ -154,195 +217,257 @@ onMounted(() => {
 <style lang="scss" scoped>
 .square-page {
   min-height: 100vh;
-  background: #fbf9f1;
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 120rpx;
-  box-sizing: border-box;
+  background: #f2f2f7;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  position: relative;
+  padding-bottom: 128px;
 }
 
+.material-icon {
+  font-family: 'Material Symbols Outlined';
+  font-weight: normal;
+  font-style: normal;
+  font-size: 40rpx;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+  vertical-align: middle;
+}
+
+.material-icon.icon-filled {
+  font-variation-settings: 'FILL' 1;
+}
+
+.main-content {
+  padding-top: 64rpx;
+  padding-bottom: 96rpx;
+  padding-left: 32rpx;
+  padding-right: 32rpx;
+  max-width: 900rpx;
+  margin: 0 auto;
+}
+
+// Search Section
 .search-section {
-  padding: 24rpx 32rpx;
+  margin-bottom: 48rpx;
 }
 
 .search-box {
-  padding: 24rpx 32rpx;
-  background: #fff;
-  border-radius: 40rpx;
+  position: relative;
+}
+
+.search-icon-wrapper {
+  position: absolute;
+  inset: 0;
+  left: 32rpx;
   display: flex;
   align-items: center;
-  gap: 16rpx;
-
-  .search-icon {
-    font-size: 32rpx;
-  }
-
-  .search-placeholder {
-    font-size: 28rpx;
-    color: #9b8a7c;
-  }
+  pointer-events: none;
+  color: #414755;
 }
 
-.dream-scroll {
-  flex: 1;
-  height: calc(100vh - 200rpx);
+.search-input {
+  width: 100%;
+  background: #e2e2e7;
+  border: none;
+  border-radius: 32rpx;
+  padding: 32rpx 32rpx 32rpx 96rpx;
+  font-size: 32rpx;
+  font-family: 'Inter', sans-serif;
+  box-sizing: border-box;
+  transition: all 0.3s;
 }
 
-.empty-state {
-  padding: 160rpx 32rpx;
+.search-input:focus {
+  outline: none;
+  background: #ffffff;
+  box-shadow: 0 0 0 2rpx rgba(0, 88, 188, 0.2);
+}
+
+// Feed Section
+.feed-section {
+  margin-top: 32rpx;
+}
+
+.feed-list {
   display: flex;
   flex-direction: column;
-  align-items: center;
-  gap: 16rpx;
-
-  .empty-icon {
-    font-size: 160rpx;
-  }
-
-  .empty-text {
-    font-size: 32rpx;
-    color: #564338;
-    font-weight: 600;
-  }
-
-  .empty-subtext {
-    font-size: 26rpx;
-    color: #9b8a7c;
-  }
+  gap: 32rpx;
 }
 
-.dream-list {
-  display: flex;
-  flex-direction: column;
-  gap: 24rpx;
-  padding-bottom: 40rpx;
-}
-
-.dream-card {
-  background: #fff;
+.feed-card {
+  background: #ffffff;
   border-radius: 32rpx;
   overflow: hidden;
-  box-shadow: 0 8rpx 24rpx rgba(0, 0, 0, 0.06);
-  box-sizing: border-box;
-  width: auto;
-  margin: 0 30rpx;
-
-  .dream-cover {
-    width: 100%;
-    height: 360rpx;
-
-    image {
-      width: 100%;
-      height: 100%;
-    }
-  }
-
-  .dream-content {
-    padding: 32rpx;
-    display: flex;
-    flex-direction: column;
-    gap: 16rpx;
-
-    .dream-title {
-      font-size: 34rpx;
-      font-weight: 700;
-      color: #1b1c17;
-      line-height: 1.4;
-    }
-
-    .dream-preview {
-      font-size: 28rpx;
-      color: #564338;
-      line-height: 1.6;
-    }
-
-    .author-section {
-      display: flex;
-      align-items: center;
-      gap: 16rpx;
-      padding: 16rpx 0;
-      border-top: 1rpx solid #f5f0e6;
-
-      .author-avatar {
-        width: 64rpx;
-        height: 64rpx;
-        border-radius: 50%;
-        background: #e8e0d5;
-        overflow: hidden;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border: 2rpx solid #e0dcd3;
-
-        image {
-          width: 100%;
-          height: 100%;
-        }
-
-        .avatar-placeholder {
-          font-size: 28rpx;
-          color: #564338;
-          font-weight: 600;
-        }
-      }
-
-      .author-info {
-        flex: 1;
-
-        .author-name {
-          font-size: 28rpx;
-          color: #564338;
-          font-weight: 500;
-        }
-      }
-    }
-
-    .dream-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 4rpx;
-
-      .dream-date {
-        display: flex;
-        align-items: center;
-        gap: 8rpx;
-        font-size: 24rpx;
-        color: #9b8a7c;
-
-        .date-icon {
-          font-size: 28rpx;
-        }
-      }
-
-      .dream-stats {
-        display: flex;
-        gap: 24rpx;
-
-        .stat-item {
-          display: flex;
-          align-items: center;
-          gap: 6rpx;
-          font-size: 24rpx;
-          color: #9b8a7c;
-
-          .stat-icon {
-            font-size: 28rpx;
-          }
-        }
-      }
-    }
-  }
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 2rpx 8rpx rgba(0, 0, 0, 0.03);
+  transition: all 0.2s;
 }
 
+.feed-card:active {
+  background: #F8F8F8;
+}
+
+.feed-image-wrapper {
+  aspect-ratio: 16/10;
+  overflow: hidden;
+}
+
+.feed-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.feed-image-placeholder {
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(135deg, #E2E2E7 0%, #F3F3F8 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.feed-image-placeholder .material-icon {
+  font-size: 96rpx;
+  color: #717786;
+}
+
+.feed-content {
+  padding: 32rpx;
+  display: flex;
+  flex-direction: column;
+  gap: 20rpx;
+}
+
+.feed-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.author-info {
+  display: flex;
+  align-items: center;
+  gap: 16rpx;
+}
+
+.author-avatar {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+.author-avatar-placeholder {
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 50%;
+  background: #e2e2e7;
+}
+
+.author-name {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1a1c1f;
+}
+
+.feed-time {
+  font-size: 24rpx;
+  color: #717786;
+}
+
+.feed-title {
+  font-size: 36rpx;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  margin: 0;
+  color: #1a1c1f;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.feed-footer {
+  display: flex;
+  align-items: center;
+  gap: 40rpx;
+  padding-top: 16rpx;
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+  color: #717786;
+  transition: color 0.2s;
+}
+
+.stat-item:active {
+  color: #007AFF;
+}
+
+.stat-item .material-icon {
+  font-size: 32rpx;
+}
+
+.stat-item .material-icon.icon-filled {
+  color: #BA1A1A;
+}
+
+.stat-text {
+  font-size: 24rpx;
+  font-weight: 500;
+}
+
+// Loading State
 .loading-state {
-  padding: 40rpx 0;
+  padding: 80rpx 0;
   text-align: center;
-  color: #9b8a7c;
+  color: #717786;
   font-size: 28rpx;
 }
 
 .bottom-padding {
-  height: 160rpx;
+  height: 128rpx;
+}
+
+// Floating Action Button
+.fab-wrapper {
+  position: fixed;
+  bottom: 160rpx;
+  right: 48rpx;
+  z-index: 40;
+}
+
+.fab-button {
+  width: 112rpx;
+  height: 112rpx;
+  background: linear-gradient(to bottom right, #0058bc, #0070eb);
+  color: #ffffff;
+  border-radius: 50%;
+  box-shadow: 0 24rpx 80rpx rgba(0, 88, 188, 0.3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  transition: transform 0.2s;
+}
+
+.fab-button:active {
+  transform: scale(0.9);
+}
+
+.fab-button .material-icon {
+  font-size: 56rpx;
 }
 </style>
